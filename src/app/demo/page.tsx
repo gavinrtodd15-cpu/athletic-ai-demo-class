@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { Badge, Card } from "@/components/ui";
 import { AttendanceStrip } from "@/components/AttendanceStrip";
 import { ProgramView } from "@/components/ProgramView";
+import { SampleTextCard } from "@/components/SampleTextCard";
 import { fetchCheckIn, fetchProgram } from "@/lib/api";
 import { programRequestFor } from "@/lib/program";
 import {
@@ -462,6 +463,8 @@ export default function DemoPage() {
               </div>
             </Card>
           )}
+
+          {step === 5 && <SampleTextCard />}
         </div>
       </div>
     </div>

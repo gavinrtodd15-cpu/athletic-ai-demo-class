@@ -51,7 +51,7 @@ export function Sidebar() {
       </Link>
 
       <div className="mt-auto border-t border-white/10 pt-6 text-xs leading-relaxed text-white/40">
-        Demo with sample data. No real messages are sent.
+        Demo with sample data. Client texts are simulated.
       </div>
     </aside>
   );

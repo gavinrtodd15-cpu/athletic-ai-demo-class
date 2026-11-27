@@ -21,10 +21,23 @@ ANTHROPIC_API_KEY=your-key-here
 
 Restart `npm run dev` after adding it. Without a key, those buttons show a clear error.
 
+## Optional: live sample text (Twilio)
+
+At the end of Demo Mode, visitors can get one real sample text on their phone. It only appears when these are set in `.env.local`:
+
+```
+TWILIO_ACCOUNT_SID=AC...
+TWILIO_AUTH_TOKEN=...
+TWILIO_FROM_NUMBER=+15551234567
+```
+
+The visitor must tick a consent box first. The app never saves the number: it is sent to Twilio once and cleared from the form. Twilio keeps its own delivery record, which the consent text mentions.
+
 ## Pages
 
 - **Dashboard**: client roster with 4 weeks of attendance.
 - **Program Builder**: pick a client, Claude drafts a 4-week program. It stays a draft until the trainer approves it. Health-related items are flagged for the trainer instead of being programmed around.
-- **Client Health**: flags clients who missed 2+ sessions in a row or haven't replied in 7 days, shows monthly revenue at risk, and drafts a check-in text for the trainer to edit and approve. Approved texts go to the sent log (no real texts are sent).
+- **Client Health**: flags clients who missed 2+ sessions in a row or haven't replied in 7 days, shows monthly revenue at risk, and drafts a check-in text for the trainer to edit and approve. Approved texts go to the sent log (client texts are simulated).
+- **Demo Mode**: a guided 5-step story. Sarah signs up, Claude builds her program and Mike approves it, Jump 3 Weeks makes her miss 2 sessions, Claude drafts a check-in, and she rebooks. The big counter shows at-risk revenue saved this month. Reset puts everything back for the next visitor.
 
 Data is stored in the browser's localStorage, so changes survive a refresh. Sample data is generated relative to today's date.
