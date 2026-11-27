@@ -64,7 +64,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+    // Wait for saved data before rendering, so the screen never flashes the wrong state.
+    <StoreContext.Provider value={value}>{ready ? children : null}</StoreContext.Provider>
   );
 }
 

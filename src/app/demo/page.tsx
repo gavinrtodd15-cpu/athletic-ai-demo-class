@@ -88,6 +88,8 @@ export default function DemoPage() {
   const { state, setState, resetDemo, ready } = useStore();
   const [busy, setBusy] = useState<null | "program" | "checkin">(null);
   const [error, setError] = useState<string | null>(null);
+  // Bumped on reset so a Claude reply that lands after a reset is ignored.
+  const runId = useRef(0);
 
   const sarah = state.clients.find((c) => c.id === DEMO_CLIENT_ID);
   const program = state.programs[DEMO_CLIENT_ID];
@@ -116,6 +118,7 @@ export default function DemoPage() {
   }, [step, setState]);
 
   function reset() {
+    runId.current += 1;
     setError(null);
     setBusy(null);
     resetDemo();
@@ -125,8 +128,10 @@ export default function DemoPage() {
     if (!sarah) return;
     setBusy("program");
     setError(null);
+    const run = runId.current;
     try {
       const draft = await fetchProgram(programRequestFor(sarah), sarah.id);
+      if (run !== runId.current) return;
       setState((s) => ({ ...s, programs: { ...s.programs, [sarah.id]: draft } }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -140,7 +145,11 @@ export default function DemoPage() {
     setBusy("checkin");
     setError(null);
     try {
-      const text = await fetchCheckIn(checkInRequestFor(assessClient(sarah, state.today)));
+      const run = runId.current;
+      const { text, source, notice } = await fetchCheckIn(
+        checkInRequestFor(assessClient(sarah, state.today)),
+      );
+      if (run !== runId.current) return;
       setState((s) => ({
         ...s,
         checkins: {
@@ -148,6 +157,8 @@ export default function DemoPage() {
           [DEMO_CLIENT_ID]: {
             clientId: DEMO_CLIENT_ID,
             text,
+            source,
+            notice,
             status: "draft",
             draftedAt: new Date().toISOString(),
             sentAt: null,
@@ -173,11 +184,18 @@ export default function DemoPage() {
       sentAt,
       kind: "check-in",
     };
-    setState((s) => ({
-      ...s,
-      checkins: { ...s.checkins, [DEMO_CLIENT_ID]: { ...checkin, text: entry.text, status: "sent", sentAt } },
-      messageLog: [entry, ...s.messageLog],
-    }));
+    setState((s) =>
+      s.checkins[DEMO_CLIENT_ID]?.status === "sent"
+        ? s
+        : {
+            ...s,
+            checkins: {
+              ...s.checkins,
+              [DEMO_CLIENT_ID]: { ...checkin, text: entry.text, status: "sent", sentAt },
+            },
+            messageLog: [entry, ...s.messageLog],
+          },
+    );
   }
 
   const dateLabel = fromISODate(state.today).toLocaleDateString("en-US", {
@@ -399,6 +417,7 @@ export default function DemoPage() {
                       >
                         {words} / {MAX_CHECKIN_WORDS} words
                       </div>
+                      {checkin.notice && <div className="mt-1 text-xs text-ink-3">{checkin.notice}</div>}
                       <div className="mt-4 flex flex-wrap gap-3">
                         <PrimaryButton
                           onClick={sendCheckIn}

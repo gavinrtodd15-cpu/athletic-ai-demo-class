@@ -9,6 +9,32 @@ const NAV = [
   { href: "/client-health", label: "Client Health" },
 ];
 
+/** Compact top bar for small screens, where the sidebar is hidden. */
+export function MobileNav() {
+  const pathname = usePathname();
+  const items = [...NAV, { href: "/demo", label: "Demo Mode" }];
+  return (
+    <div className="bg-ink px-4 pb-3 pt-4 text-white md:hidden">
+      <div className="font-display text-2xl font-black uppercase leading-none">
+        Athletic<span className="text-volt">AI</span>
+      </div>
+      <nav className="-mx-1 mt-3 flex gap-1 overflow-x-auto">
+        {items.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium ${
+              pathname === item.href ? "bg-volt text-ink" : "text-white/70"
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   return (

@@ -2,7 +2,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { CLAUDE_MODEL, claudeErrorResponse, missingKeyResponse } from "@/lib/claude";
+import {
+  CHECKIN_DEADLINE_MS,
+  CLAUDE_MODEL,
+  callWithDeadline,
+  fallbackNotice,
+  hasApiKey,
+} from "@/lib/claude";
+import { fallbackCheckIn } from "@/lib/fallbacks";
 import { MAX_CHECKIN_WORDS, wordCount, type CheckInRequest } from "@/lib/health";
 
 export const runtime = "nodejs";
@@ -42,8 +49,18 @@ export async function POST(request: Request) {
   if (!isValidRequest(body)) {
     return NextResponse.json({ error: "Invalid check-in request." }, { status: 400 });
   }
-  const noKey = missingKeyResponse();
-  if (noKey) return noKey;
+
+  const fallback = (reason: string) => {
+    const message = fallbackCheckIn(body);
+    return NextResponse.json({
+      message,
+      words: wordCount(message),
+      source: "fallback",
+      notice: fallbackNotice(reason),
+    });
+  };
+
+  if (!hasApiKey()) return fallback("no Claude API key is set");
 
   const userPrompt = [
     `Client first name: ${body.firstName}`,
@@ -53,26 +70,25 @@ export async function POST(request: Request) {
   ].join("\n");
 
   const client = new Anthropic();
-  try {
-    const response = await client.beta.messages.parse({
-      model: CLAUDE_MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "low", format: betaZodOutputFormat(CheckInSchema) },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: userPrompt }],
-    });
+  const result = await callWithDeadline(CHECKIN_DEADLINE_MS, (signal) =>
+    client.beta.messages.parse(
+      {
+        model: CLAUDE_MODEL,
+        max_tokens: 16000,
+        output_config: { effort: "low", format: betaZodOutputFormat(CheckInSchema) },
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: userPrompt }],
+      },
+      { signal, maxRetries: 1 },
+    ),
+  );
 
-    if (response.stop_reason === "refusal") {
-      return NextResponse.json({ error: "Claude declined to write this message." }, { status: 422 });
-    }
-    const message = response.parsed_output?.message.trim();
-    if (!message) {
-      return NextResponse.json({ error: "Claude returned an empty message. Try again." }, { status: 502 });
-    }
-    return NextResponse.json({ message, words: wordCount(message) });
-  } catch (error) {
-    return claudeErrorResponse(error);
-  }
+  if (!result.ok) return fallback(result.reason);
+  if (result.value.stop_reason === "refusal") return fallback("Claude declined this request");
+  const message = result.value.parsed_output?.message.trim();
+  if (!message) return fallback("Claude returned an empty message");
+  if (wordCount(message) > MAX_CHECKIN_WORDS) return fallback("Claude's draft ran over 40 words");
+  return NextResponse.json({ message, words: wordCount(message), source: "claude" });
 }

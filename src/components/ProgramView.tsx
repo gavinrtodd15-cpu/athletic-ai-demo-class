@@ -274,6 +274,7 @@ export function ProgramView({
 
       <div className="px-6 pt-5">
         <p className="max-w-3xl text-[0.95rem] text-ink-2">{program.summary}</p>
+        {program.notice && <p className="mt-1 text-xs text-ink-3">{program.notice}</p>}
         <div className="mt-5 flex flex-wrap gap-2" role="tablist">
           {shown.weeks.map((w, i) => (
             <button

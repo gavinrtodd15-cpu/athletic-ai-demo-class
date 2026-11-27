@@ -1,33 +1,44 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { NextResponse } from "next/server";
 
 export const CLAUDE_MODEL = "claude-opus-5-5";
 
-/** Returns a 503 response when no key is configured, otherwise null. */
-export function missingKeyResponse() {
-  if (process.env.ANTHROPIC_API_KEY) return null;
-  return NextResponse.json(
-    { error: "No Claude API key is set. Add ANTHROPIC_API_KEY to .env.local." },
-    { status: 503 },
-  );
+/** How long each route waits for Claude before switching to a pre-written answer. */
+export const PROGRAM_DEADLINE_MS = 35_000;
+export const CHECKIN_DEADLINE_MS = 15_000;
+
+export type ResponseSource = "claude" | "fallback";
+
+export function hasApiKey(): boolean {
+  return !!process.env.ANTHROPIC_API_KEY;
 }
 
-/** Turns an SDK error into a friendly JSON response; rethrows anything unexpected. */
-export function claudeErrorResponse(error: unknown) {
-  if (error instanceof Anthropic.AuthenticationError) {
-    return NextResponse.json({ error: "The Claude API key was rejected." }, { status: 502 });
+/**
+ * Runs a Claude call with an overall deadline (covering retries). Resolves to
+ * the call's result, or to a short reason string when it timed out or failed.
+ */
+export async function callWithDeadline<T>(
+  ms: number,
+  run: (signal: AbortSignal) => Promise<T>,
+): Promise<{ ok: true; value: T } | { ok: false; reason: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return { ok: true, value: await run(controller.signal) };
+  } catch (error) {
+    if (controller.signal.aborted || error instanceof Anthropic.APIUserAbortError) {
+      return { ok: false, reason: "Claude took too long" };
+    }
+    if (error instanceof Anthropic.AuthenticationError) return { ok: false, reason: "the API key was rejected" };
+    if (error instanceof Anthropic.RateLimitError) return { ok: false, reason: "Claude is rate limited" };
+    if (error instanceof Anthropic.APIConnectionError) return { ok: false, reason: "Claude couldn't be reached" };
+    if (error instanceof Anthropic.APIError) return { ok: false, reason: `Claude returned an error (${error.status})` };
+    console.error("Unexpected Claude error", error);
+    return { ok: false, reason: "something went wrong calling Claude" };
+  } finally {
+    clearTimeout(timer);
   }
-  if (error instanceof Anthropic.RateLimitError) {
-    return NextResponse.json(
-      { error: "Claude is rate limited right now. Try again in a moment." },
-      { status: 503 },
-    );
-  }
-  if (error instanceof Anthropic.APIError) {
-    return NextResponse.json(
-      { error: `Claude API error (${error.status ?? "network"}).` },
-      { status: 502 },
-    );
-  }
-  throw error;
+}
+
+export function fallbackNotice(reason: string): string {
+  return `Showing a saved example because ${reason}.`;
 }

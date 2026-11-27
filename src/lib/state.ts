@@ -74,6 +74,9 @@ function sessionsBetween(client: Client, from: Date, days: number): Session[] {
  * replying, except Sarah, who misses her last 2 sessions and goes quiet.
  */
 export function jumpThreeWeeks(state: AppState): AppState {
+  // Only jump once per run, even if the button is double-clicked.
+  const demo = state.clients.find((c) => c.id === DEMO_CLIENT_ID);
+  if (!demo || demo.sessions.length > 0) return state;
   const from = fromISODate(state.today);
   const newToday = addDays(from, JUMP_DAYS);
   const windowStart = toISODate(addDays(newToday, -HISTORY_DAYS));

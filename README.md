@@ -19,7 +19,13 @@ Program Builder and Client Health call the Claude API from the server. Create a 
 ANTHROPIC_API_KEY=your-key-here
 ```
 
-Restart `npm run dev` after adding it. Without a key, those buttons show a clear error.
+Restart `npm run dev` after adding it. `.env.local.example` lists every setting.
+
+## Booth safety: saved examples
+
+If Claude is slow (over 35 seconds for a program, 15 for a check-in), offline, rate limited, or no key is set, the app quietly uses a pre-written program or check-in instead, with a small note saying so. The browser has its own backup too, so the demo keeps moving even if the app server stalls. A full Demo Mode run takes under a minute even in the worst case.
+
+For the booth, run the production build: `npm run build && npm start`.
 
 ## Optional: live sample text (Twilio)
 

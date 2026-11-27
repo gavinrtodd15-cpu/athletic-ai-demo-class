@@ -56,6 +56,8 @@ export interface CheckIn {
   status: CheckInStatus;
   draftedAt: string;
   sentAt: string | null;
+  source?: "claude" | "fallback";
+  notice?: string;
 }
 
 export interface SentMessage {

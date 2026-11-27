@@ -2,24 +2,52 @@
 
 import type { Program, ProgramContent, ProgramRequest } from "./program";
 import type { CheckInRequest } from "./health";
+import { fallbackCheckIn, fallbackProgram } from "./fallbacks";
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
+/** Browser-side limits, a little longer than the server's own deadlines. */
+const PROGRAM_CLIENT_TIMEOUT_MS = 42_000;
+const CHECKIN_CLIENT_TIMEOUT_MS = 20_000;
+
+export interface Sourced {
+  source: "claude" | "fallback";
+  /** Short note shown when a saved example was used instead of Claude. */
+  notice?: string;
+}
+
+async function postJson<T>(url: string, body: unknown, timeoutMs: number): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status}).`);
   return data;
 }
 
-/** Asks Claude for a 4-week program and returns it as an unapproved draft. */
-export async function fetchProgram(req: ProgramRequest, clientId: string): Promise<Program> {
-  const data = await postJson<{ program?: ProgramContent }>("/api/program", req);
-  if (!data.program) throw new Error("Claude did not return a program.");
+const OFFLINE_NOTICE = "Showing a saved example because the app server didn't answer in time.";
+
+/** Gets a 4-week program draft. Never throws: falls back to a saved example. */
+export async function fetchProgram(req: ProgramRequest, clientId: string): Promise<Program & Sourced> {
+  let content: ProgramContent;
+  let meta: Sourced;
+  try {
+    const data = await postJson<{ program?: ProgramContent } & Partial<Sourced>>(
+      "/api/program",
+      req,
+      PROGRAM_CLIENT_TIMEOUT_MS,
+    );
+    if (!data.program) throw new Error("No program returned.");
+    content = data.program;
+    meta = { source: data.source ?? "claude", notice: data.notice };
+  } catch {
+    content = fallbackProgram(req);
+    meta = { source: "fallback", notice: OFFLINE_NOTICE };
+  }
   return {
-    ...data.program,
+    ...content,
+    ...meta,
     clientId,
     status: "draft",
     createdAt: new Date().toISOString(),
@@ -27,9 +55,17 @@ export async function fetchProgram(req: ProgramRequest, clientId: string): Promi
   };
 }
 
-/** Asks Claude for a short check-in text. */
-export async function fetchCheckIn(req: CheckInRequest): Promise<string> {
-  const data = await postJson<{ message?: string }>("/api/checkin", req);
-  if (!data.message) throw new Error("Claude did not return a message.");
-  return data.message;
+/** Gets a short check-in text. Never throws: falls back to a saved example. */
+export async function fetchCheckIn(req: CheckInRequest): Promise<{ text: string } & Sourced> {
+  try {
+    const data = await postJson<{ message?: string } & Partial<Sourced>>(
+      "/api/checkin",
+      req,
+      CHECKIN_CLIENT_TIMEOUT_MS,
+    );
+    if (!data.message) throw new Error("No message returned.");
+    return { text: data.message, source: data.source ?? "claude", notice: data.notice };
+  } catch {
+    return { text: fallbackCheckIn(req), source: "fallback", notice: OFFLINE_NOTICE };
+  }
 }

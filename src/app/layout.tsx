@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Big_Shoulders, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
-import { Sidebar } from "@/components/Sidebar";
+import { MobileNav, Sidebar } from "@/components/Sidebar";
 
 const heading = Big_Shoulders({
   variable: "--font-heading",
@@ -27,9 +27,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${heading.variable} ${body.variable} antialiased`}>
         <StoreProvider>
+          <MobileNav />
           <div className="flex min-h-screen">
             <Sidebar />
-            <main className="flex-1 min-w-0 px-6 py-8 lg:px-12 lg:py-10">
+            <main className="flex-1 min-w-0 px-4 py-8 md:px-6 lg:px-12 lg:py-10">
               {children}
             </main>
           </div>

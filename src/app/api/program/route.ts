@@ -2,7 +2,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { NextResponse } from "next/server";
 import { ProgramSchema, type ProgramRequest } from "@/lib/program";
-import { CLAUDE_MODEL, claudeErrorResponse, missingKeyResponse } from "@/lib/claude";
+import {
+  CLAUDE_MODEL,
+  PROGRAM_DEADLINE_MS,
+  callWithDeadline,
+  fallbackNotice,
+  hasApiKey,
+} from "@/lib/claude";
+import { fallbackProgram } from "@/lib/fallbacks";
 
 export const runtime = "nodejs";
 
@@ -52,37 +59,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid program request." }, { status: 400 });
   }
 
-  const noKey = missingKeyResponse();
-  if (noKey) return noKey;
-
-  const client = new Anthropic();
-
-  try {
-    const response = await client.beta.messages.parse({
-      model: CLAUDE_MODEL,
-      max_tokens: 16000,
-      // Low effort keeps the booth demo quick; program drafting doesn't need deep reasoning.
-      output_config: { effort: "low", format: betaZodOutputFormat(ProgramSchema) },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: buildUserPrompt(body) }],
+  const fallback = (reason: string) =>
+    NextResponse.json({
+      program: fallbackProgram(body),
+      source: "fallback",
+      notice: fallbackNotice(reason),
     });
 
-    if (response.stop_reason === "refusal") {
-      return NextResponse.json(
-        { error: "Claude declined to draft this program. Try rewording the notes." },
-        { status: 422 },
-      );
-    }
-    if (!response.parsed_output) {
-      return NextResponse.json(
-        { error: "Claude's reply could not be read as a program. Try again." },
-        { status: 502 },
-      );
-    }
-    return NextResponse.json({ program: response.parsed_output });
-  } catch (error) {
-    return claudeErrorResponse(error);
-  }
+  if (!hasApiKey()) return fallback("no Claude API key is set");
+
+  const client = new Anthropic();
+  const result = await callWithDeadline(PROGRAM_DEADLINE_MS, (signal) =>
+    client.beta.messages.parse(
+      {
+        model: CLAUDE_MODEL,
+        max_tokens: 16000,
+        // Low effort keeps the booth demo quick; program drafting doesn't need deep reasoning.
+        output_config: { effort: "low", format: betaZodOutputFormat(ProgramSchema) },
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: buildUserPrompt(body) }],
+      },
+      { signal, maxRetries: 1 },
+    ),
+  );
+
+  if (!result.ok) return fallback(result.reason);
+  const response = result.value;
+  if (response.stop_reason === "refusal") return fallback("Claude declined this request");
+  const program = response.parsed_output;
+  if (!program || program.weeks.length === 0) return fallback("Claude's reply couldn't be read");
+  return NextResponse.json({ program, source: "claude" });
 }

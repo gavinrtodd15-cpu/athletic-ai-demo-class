@@ -53,10 +53,12 @@ function CheckInPanel({
     setDrafting(true);
     setError(null);
     try {
-      const message = await fetchCheckIn(checkInRequestFor(assessment));
+      const { text, source, notice } = await fetchCheckIn(checkInRequestFor(assessment));
       onSave({
         clientId: client.id,
-        text: message,
+        text,
+        source,
+        notice,
         status: "draft",
         draftedAt: new Date().toISOString(),
         sentAt: null,
@@ -134,6 +136,7 @@ function CheckInPanel({
         </span>
         <span className="text-ink-3">To {client.phone}</span>
       </div>
+      {checkin.notice && <div className="mt-2 text-xs text-ink-3">{checkin.notice}</div>}
       {error && <div className="mt-2 text-sm font-semibold text-risk">{error}</div>}
       <div className="mt-3 flex flex-wrap gap-3">
         <button
@@ -236,11 +239,15 @@ export default function ClientHealthPage() {
       sentAt,
       kind: "check-in",
     };
-    setState((s) => ({
-      ...s,
-      checkins: { ...s.checkins, [c.clientId]: { ...c, text: entry.text, status: "sent", sentAt } },
-      messageLog: [entry, ...s.messageLog],
-    }));
+    setState((s) =>
+      s.checkins[c.clientId]?.status === "sent"
+        ? s
+        : {
+            ...s,
+            checkins: { ...s.checkins, [c.clientId]: { ...c, text: entry.text, status: "sent", sentAt } },
+            messageLog: [entry, ...s.messageLog],
+          },
+    );
   }
 
   return (

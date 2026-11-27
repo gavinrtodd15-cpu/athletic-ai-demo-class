@@ -43,6 +43,9 @@ export interface Program extends ProgramContent {
   status: ProgramStatus;
   createdAt: string;
   approvedAt: string | null;
+  /** Whether Claude wrote this or a saved example was used. */
+  source?: "claude" | "fallback";
+  notice?: string;
 }
 
 /** What the trainer confirms in the form before building. */
