@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { NextResponse } from "next/server";
 import { ProgramSchema, type ProgramRequest } from "@/lib/program";
+import { CLAUDE_MODEL, claudeErrorResponse, missingKeyResponse } from "@/lib/claude";
 
 export const runtime = "nodejs";
 
@@ -51,18 +52,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid program request." }, { status: 400 });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return NextResponse.json(
-      { error: "No Claude API key is set. Add ANTHROPIC_API_KEY to .env.local." },
-      { status: 503 },
-    );
-  }
+  const noKey = missingKeyResponse();
+  if (noKey) return noKey;
 
   const client = new Anthropic();
 
   try {
     const response = await client.beta.messages.parse({
-      model: "claude-opus-5-5",
+      model: CLAUDE_MODEL,
       max_tokens: 16000,
       // Low effort keeps the booth demo quick; program drafting doesn't need deep reasoning.
       output_config: { effort: "low", format: betaZodOutputFormat(ProgramSchema) },
@@ -86,21 +83,6 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ program: response.parsed_output });
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) {
-      return NextResponse.json({ error: "The Claude API key was rejected." }, { status: 502 });
-    }
-    if (error instanceof Anthropic.RateLimitError) {
-      return NextResponse.json(
-        { error: "Claude is rate limited right now. Try again in a moment." },
-        { status: 503 },
-      );
-    }
-    if (error instanceof Anthropic.APIError) {
-      return NextResponse.json(
-        { error: `Claude API error (${error.status ?? "network"}).` },
-        { status: 502 },
-      );
-    }
-    throw error;
+    return claudeErrorResponse(error);
   }
 }
