@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { Client } from "./types";
+import type { Program } from "./program";
 import { buildClients } from "./data";
 import { startOfToday, toISODate } from "./dates";
 
@@ -18,11 +19,13 @@ export interface AppState {
   /** The app's notion of "today" (demo mode can move it forward). */
   today: string;
   clients: Client[];
+  /** Latest program per client id (draft until the trainer approves it). */
+  programs: Record<string, Program>;
 }
 
 function initialState(): AppState {
   const today = startOfToday();
-  return { today: toISODate(today), clients: buildClients(today) };
+  return { today: toISODate(today), clients: buildClients(today), programs: {} };
 }
 
 interface StoreValue {
@@ -44,7 +47,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as AppState;
-        if (parsed?.clients?.length) setRaw(parsed);
+        if (parsed?.clients?.length) setRaw({ ...initialState(), ...parsed });
       }
     } catch {
       // Storage unavailable or corrupt; fall back to fresh demo data.
