@@ -21,5 +21,7 @@ export interface Client {
   joinedDate: string;
   /** Last time the client replied to a message from Coach Mike */
   lastReplyDate: string | null;
+  /** Set when an at-risk client replies and books back in; clears the risk flag. */
+  rebookedOn?: string | null;
   sessions: Session[];
 }

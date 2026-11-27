@@ -8,36 +8,18 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { Client } from "./types";
-import type { Program } from "./program";
-import type { CheckIn, SentMessage } from "./health";
-import { buildClients } from "./data";
-import { startOfToday, toISODate } from "./dates";
+import { demoStartState, initialState, type AppState } from "./state";
+
+export type { AppState, Recovery } from "./state";
 
 const STORAGE_KEY = "athletic-ai:v1";
-
-export interface AppState {
-  /** The app's notion of "today" (demo mode can move it forward). */
-  today: string;
-  clients: Client[];
-  /** Latest program per client id (draft until the trainer approves it). */
-  programs: Record<string, Program>;
-  /** Current check-in per at-risk client id. */
-  checkins: Record<string, CheckIn>;
-  /** Every message the trainer approved and sent, newest first. */
-  messageLog: SentMessage[];
-}
-
-function initialState(): AppState {
-  const today = startOfToday();
-  return { today: toISODate(today), clients: buildClients(today), programs: {}, checkins: {}, messageLog: [] };
-}
 
 interface StoreValue {
   state: AppState;
   ready: boolean;
   setState: (updater: (prev: AppState) => AppState) => void;
-  resetAll: () => void;
+  /** Puts the app back to the start of the demo story. */
+  resetDemo: () => void;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -74,11 +56,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  const resetAll = useCallback(() => setRaw(initialState()), []);
+  const resetDemo = useCallback(() => setRaw(demoStartState()), []);
 
   const value = useMemo(
-    () => ({ state, ready, setState, resetAll }),
-    [state, ready, setState, resetAll],
+    () => ({ state, ready, setState, resetDemo }),
+    [state, ready, setState, resetDemo],
   );
 
   return (

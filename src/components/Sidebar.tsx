@@ -39,6 +39,17 @@ export function Sidebar() {
         })}
       </nav>
 
+      <Link
+        href="/demo"
+        className={`mt-8 rounded-md border-2 px-3 py-2.5 text-center font-semibold transition-colors ${
+          pathname === "/demo"
+            ? "border-volt bg-volt text-ink"
+            : "border-volt text-volt hover:bg-volt hover:text-ink"
+        }`}
+      >
+        Demo Mode
+      </Link>
+
       <div className="mt-auto border-t border-white/10 pt-6 text-xs leading-relaxed text-white/40">
         Demo with sample data. No real messages are sent.
       </div>

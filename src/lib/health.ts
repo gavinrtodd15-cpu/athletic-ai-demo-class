@@ -8,6 +8,8 @@ export const NO_REPLY_DAYS_THRESHOLD = 7;
 export interface RiskAssessment {
   client: Client;
   atRisk: boolean;
+  /** Was at risk, then replied and booked back in. */
+  rebooked: boolean;
   missedInARow: number;
   daysSinceReply: number | null;
   reasons: string[];
@@ -27,7 +29,12 @@ export function assessClient(client: Client, today: string): RiskAssessment {
       daysSinceReply === null ? "Has never replied" : `No reply in ${daysSinceReply} days`,
     );
   }
-  return { client, atRisk: reasons.length > 0, missedInARow, daysSinceReply, reasons };
+  const last = client.sessions[client.sessions.length - 1];
+  const rebooked = !!client.rebookedOn && (!last || client.rebookedOn >= last.date);
+  if (rebooked) {
+    return { client, atRisk: false, rebooked, missedInARow, daysSinceReply, reasons: [] };
+  }
+  return { client, atRisk: reasons.length > 0, rebooked, missedInARow, daysSinceReply, reasons };
 }
 
 /** At-risk clients first (highest monthly value first), then everyone else by name. */

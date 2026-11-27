@@ -6,6 +6,7 @@ import { Badge, Card, PageHeader, Stat } from "@/components/ui";
 import { AttendanceStrip } from "@/components/AttendanceStrip";
 import { formatMoney, formatShortDate } from "@/lib/dates";
 import { lastSession } from "@/lib/stats";
+import { fetchCheckIn } from "@/lib/api";
 import {
   MAX_CHECKIN_WORDS,
   assessAll,
@@ -52,16 +53,10 @@ function CheckInPanel({
     setDrafting(true);
     setError(null);
     try {
-      const res = await fetch("/api/checkin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(checkInRequestFor(assessment)),
-      });
-      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      if (!res.ok || !data.message) throw new Error(data.error ?? "Could not draft the check-in.");
+      const message = await fetchCheckIn(checkInRequestFor(assessment));
       onSave({
         clientId: client.id,
-        text: data.message,
+        text: message,
         status: "draft",
         draftedAt: new Date().toISOString(),
         sentAt: null,
@@ -306,7 +301,10 @@ export default function ClientHealthPage() {
                   className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-4 last:border-0"
                 >
                   <div>
-                    <div className="font-semibold">{a.client.name}</div>
+                    <div className="flex items-center gap-2 font-semibold">
+                      {a.client.name}
+                      {a.rebooked && <Badge tone="ok">Rebooked</Badge>}
+                    </div>
                     <div className="text-sm text-ink-3">{replyLabel(a.daysSinceReply)}</div>
                   </div>
                   <AttendanceStrip sessions={a.client.sessions} today={state.today} />

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { Client } from "./types";
+import { formatDays } from "./dates";
 
 /** Shape Claude must return for a 4-week program. Shared by the API route and the UI. */
 export const ExerciseSchema = z.object({
@@ -52,4 +54,16 @@ export interface ProgramRequest {
   trainingDays: string;
   equipment: string;
   notes: string;
+}
+
+export function programRequestFor(c: Client): ProgramRequest {
+  return {
+    name: c.name,
+    goal: c.goal,
+    experience: c.experience,
+    sessionsPerWeek: c.sessionsPerWeek,
+    trainingDays: formatDays(c.trainingDays),
+    equipment: c.equipment.join(", "),
+    notes: "",
+  };
 }

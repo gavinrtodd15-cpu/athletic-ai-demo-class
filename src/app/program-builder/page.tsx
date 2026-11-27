@@ -4,23 +4,12 @@ import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { ProgramView } from "@/components/ProgramView";
-import { formatDays, formatShortDate } from "@/lib/dates";
+import { formatShortDate } from "@/lib/dates";
+import { fetchProgram } from "@/lib/api";
 import type { Client, Experience } from "@/lib/types";
-import type { Program, ProgramContent, ProgramRequest } from "@/lib/program";
+import { programRequestFor, type Program, type ProgramRequest } from "@/lib/program";
 
 const EXPERIENCE: Experience[] = ["Beginner", "Intermediate", "Advanced"];
-
-function requestFor(c: Client): ProgramRequest {
-  return {
-    name: c.name,
-    goal: c.goal,
-    experience: c.experience,
-    sessionsPerWeek: c.sessionsPerWeek,
-    trainingDays: formatDays(c.trainingDays),
-    equipment: c.equipment.join(", "),
-    notes: "",
-  };
-}
 
 function ProgramStatusBadge({ program }: { program?: Program }) {
   if (!program) return null;
@@ -43,7 +32,7 @@ function ClientForm({
   onBuild: (req: ProgramRequest) => void;
   building: boolean;
 }) {
-  const [form, setForm] = useState<ProgramRequest>(() => requestFor(client));
+  const [form, setForm] = useState<ProgramRequest>(() => programRequestFor(client));
   const set = <K extends keyof ProgramRequest>(k: K, v: ProgramRequest[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
 
@@ -149,25 +138,7 @@ export default function ProgramBuilderPage() {
     setBuilding(true);
     setError(null);
     try {
-      const res = await fetch("/api/program", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(req),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        program?: ProgramContent;
-        error?: string;
-      };
-      if (!res.ok || !data.program) {
-        throw new Error(data.error ?? "Something went wrong building the program.");
-      }
-      const draft: Program = {
-        ...data.program,
-        clientId,
-        status: "draft",
-        createdAt: new Date().toISOString(),
-        approvedAt: null,
-      };
+      const draft = await fetchProgram(req, clientId);
       setState((s) => ({ ...s, programs: { ...s.programs, [clientId]: draft } }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
