@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
@@ -15,9 +16,7 @@ export function MobileNav() {
   const items = [...NAV, { href: "/demo", label: "Demo Mode" }];
   return (
     <div className="bg-ink px-4 pb-3 pt-4 text-white md:hidden">
-      <div className="font-display text-2xl font-black uppercase leading-none">
-        Athletic<span className="text-volt">AI</span>
-      </div>
+      <Logo size="sm" />
       <nav className="-mx-1 mt-3 flex gap-1 overflow-x-auto">
         {items.map((item) => (
           <Link
@@ -40,10 +39,11 @@ export function Sidebar() {
   return (
     <aside className="hidden md:flex w-64 shrink-0 flex-col bg-ink text-white px-6 py-8">
       <div>
-        <div className="font-display text-3xl font-black leading-none tracking-wide uppercase">
-          Athletic<span className="text-volt">AI</span>
+        <Logo />
+        <div className="mt-3 whitespace-nowrap text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-white/60">
+          AI agents for every coach
         </div>
-        <div className="mt-2 text-sm text-white/50">Coach Mike&apos;s studio</div>
+        <div className="mt-1 text-sm text-white/45">Coach Mike&apos;s studio</div>
       </div>
 
       <nav className="mt-12 flex flex-col gap-1">

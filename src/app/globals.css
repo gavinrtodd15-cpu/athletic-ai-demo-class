@@ -3,11 +3,16 @@
 :root {
   --paper: #f3f2ee;
   --card: #ffffff;
-  --ink: #111214;
+  --ink: #020514;
+  --navy-2: #0b1528;
+  --navy-line: #1c2940;
   --ink-2: #4a4d55;
   --ink-3: #80838c;
   --line: #e2e0da;
-  --volt: #d7ff3c;
+  --volt: #94d62e;
+  --amber: #f2c14e;
+  --go: #35a343;
+  --stop: #e75752;
   --risk: #d92d20;
   --risk-soft: #fdecea;
   --ok: #157f3c;
@@ -22,6 +27,11 @@
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-volt: var(--volt);
+  --color-navy-2: var(--navy-2);
+  --color-navy-line: var(--navy-line);
+  --color-amber: var(--amber);
+  --color-go: var(--go);
+  --color-stop: var(--stop);
   --color-risk: var(--risk);
   --color-risk-soft: var(--risk-soft);
   --color-ok: var(--ok);

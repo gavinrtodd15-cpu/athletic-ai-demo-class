@@ -1,12 +1,12 @@
 "use client";
 
 import { useStore } from "@/lib/store";
-import { Badge, Card, PageHeader, Stat } from "@/components/ui";
+import { Card, PageHeader, Stat } from "@/components/ui";
+import { AttentionHero, StatusPill, clientStatus } from "@/components/AttentionHero";
 import { AttendanceStrip } from "@/components/AttendanceStrip";
 import {
   attendanceRate,
   completedCount,
-  consecutiveMisses,
   lastSession,
   totalMonthlyRevenue,
 } from "@/lib/stats";
@@ -16,14 +16,6 @@ import {
   formatShortDate,
   fromISODate,
 } from "@/lib/dates";
-import type { Client } from "@/lib/types";
-
-function StatusBadge({ client }: { client: Client }) {
-  if (client.sessions.length === 0) return <Badge tone="volt">New client</Badge>;
-  const misses = consecutiveMisses(client);
-  if (misses >= 2) return <Badge tone="risk">Missed last {misses}</Badge>;
-  return <Badge tone="ok">On track</Badge>;
-}
 
 export default function DashboardPage() {
   const { state } = useStore();
@@ -44,7 +36,8 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <PageHeader eyebrow={todayLabel} title="Client Roster" />
+      <AttentionHero clients={clients} today={today} eyebrow={todayLabel} />
+      <PageHeader eyebrow="Everyone you train" title="Client Roster" />
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat
@@ -107,7 +100,7 @@ export default function DashboardPage() {
                       <div className="whitespace-nowrap font-semibold">{c.name}</div>
                       <div className="whitespace-nowrap text-sm text-ink-3">{c.phone}</div>
                       <div className="mt-2">
-                        <StatusBadge client={c} />
+                        <StatusPill status={clientStatus(c, today)} />
                       </div>
                     </td>
                     <td className="min-w-[200px] px-4 py-4">

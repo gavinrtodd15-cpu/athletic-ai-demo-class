@@ -26,6 +26,7 @@ const alias = {
   react: path.join(here, "react-global.ts"),
   "react-dom/client": path.join(here, "react-dom-global.ts"),
   zod: path.join(here, "zod-stub.ts"),
+  "@/lib/brand-assets": path.join(here, "brand-assets.ts"),
 };
 const result = await build({
   entryPoints: [path.join(here, "entry.tsx")],
@@ -44,7 +45,7 @@ const result = await build({
       name: "aliases",
       setup(b) {
         b.onResolve(
-          { filter: /^(next\/link|next\/navigation|react|react-dom\/client|zod|@\/lib\/api|@\/components\/SampleTextCard)$/ },
+          { filter: /^(next\/link|next\/navigation|react|react-dom\/client|zod|@\/lib\/api|@\/components\/SampleTextCard|@\/lib\/brand-assets)$/ },
           (a) => ({ path: alias[a.path] }),
         );
       },
@@ -52,6 +53,7 @@ const result = await build({
   ],
   tsconfig: path.join(root, "tsconfig.json"),
   define: { "process.env.NODE_ENV": '"production"' },
+  loader: { ".jpg": "dataurl" },
   logLevel: "warning",
 });
 const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
