@@ -18,7 +18,7 @@ const STATUS: Record<ClientStatus, { label: string; dot: string; pill: string }>
   "on-track": { label: "Locked in", dot: "bg-go", pill: "bg-go text-white" },
   "check-in": { label: "Gone quiet", dot: "bg-amber", pill: "bg-amber text-ink" },
   missed: { label: "Skipping sessions", dot: "bg-stop", pill: "bg-stop text-white" },
-  new: { label: "New recruit", dot: "bg-volt", pill: "bg-volt text-ink" },
+  new: { label: "New recruit", dot: "bg-volt", pill: "bg-volt text-white" },
 };
 
 export function StatusPill({ status }: { status: ClientStatus }) {

@@ -53,7 +53,7 @@ export function CountUpText({ text }: { text: string }) {
   );
 }
 
-const CONFETTI_COLORS = ["#ff5a1f", "#ffffff", "#ffb800", "#0a0a0b", "#1fa34a", "#c8102e"];
+const CONFETTI_COLORS = ["#1f63ff", "#ffffff", "#ffb800", "#0a0a0b", "#1fa34a", "#c8102e"];
 
 /** Bursts confetti from a point on screen. No-op when reduced motion is on. */
 export function fireConfetti(x: number, y: number, count = 140) {

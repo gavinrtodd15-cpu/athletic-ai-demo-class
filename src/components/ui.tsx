@@ -52,7 +52,7 @@ export function Stat({
     tone === "risk"
       ? "bg-risk text-white border-risk"
       : tone === "volt"
-        ? "bg-volt text-ink border-volt"
+        ? "bg-volt text-white border-volt"
         : "bg-card text-ink border-line";
   const labelCls = tone === "risk" ? "text-white/75" : "text-ink-3";
   return (
@@ -87,7 +87,7 @@ export function Badge({
     neutral: "bg-paper text-ink-2 border-line",
     ok: "bg-ok-soft text-ok border-transparent",
     risk: "bg-risk-soft text-risk border-transparent",
-    volt: "bg-volt text-ink border-transparent",
+    volt: "bg-volt text-white border-transparent",
   };
   return (
     <span

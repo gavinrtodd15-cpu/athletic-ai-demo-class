@@ -86,7 +86,7 @@ function WorkoutCard({ client, index }: { client: Client; index: number }) {
           ref={button}
           type="button"
           onClick={start}
-          className="press glow slant-lg font-display w-full bg-volt px-4 py-3 text-2xl font-black uppercase tracking-wide text-ink"
+          className="press glow slant-lg font-display w-full bg-volt px-4 py-3 text-2xl font-black uppercase tracking-wide text-white"
           aria-label={`Start workout with ${client.name}`}
         >
           Let&apos;s go

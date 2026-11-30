@@ -23,7 +23,7 @@ export function MobileNav() {
             key={item.href}
             href={item.href}
             className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-medium ${
-              pathname === item.href ? "bg-volt text-ink" : "text-white/70"
+              pathname === item.href ? "bg-volt text-white" : "text-white/70"
             }`}
           >
             {item.label}
@@ -55,7 +55,7 @@ export function Sidebar() {
               href={item.href}
               className={`rounded-md px-3 py-2.5 text-[0.95rem] font-medium transition-colors ${
                 active
-                  ? "bg-volt text-ink"
+                  ? "bg-volt text-white"
                   : "text-white/70 hover:bg-white/10 hover:text-white"
               }`}
             >
@@ -69,8 +69,8 @@ export function Sidebar() {
         href="/demo"
         className={`font-display mt-8 border-2 px-3 py-2.5 text-center text-lg font-black uppercase tracking-wider transition-colors ${
           pathname === "/demo"
-            ? "border-volt bg-volt text-ink"
-            : "border-volt text-volt hover:bg-volt hover:text-ink"
+            ? "border-volt bg-volt text-white"
+            : "border-volt text-volt hover:bg-volt hover:text-white"
         }`}
       >
         Demo Mode

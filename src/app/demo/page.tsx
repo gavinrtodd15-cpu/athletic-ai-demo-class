@@ -210,8 +210,8 @@ export default function DemoPage() {
   return (
     <div className="mx-auto max-w-[1500px]">
       <header className="mb-8 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-stretch">
-        <div className="rounded-2xl bg-volt px-8 py-6">
-          <div className="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-ink/70">
+        <div className="rounded-2xl bg-volt px-8 py-6 text-white">
+          <div className="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-white/80">
             At-risk revenue saved this month
           </div>
           <div className="font-display mt-1 text-7xl font-black leading-none lg:text-8xl">
@@ -251,7 +251,7 @@ export default function DemoPage() {
                       done
                         ? "bg-ink text-volt"
                         : current
-                          ? "bg-volt text-ink"
+                          ? "bg-volt text-white"
                           : "border border-line text-ink-3"
                     }`}
                   >
