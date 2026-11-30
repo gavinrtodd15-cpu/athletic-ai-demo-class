@@ -47,7 +47,7 @@ export function ProgressRing({
           r={r}
           fill="none"
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circ}
           strokeDashoffset={circ * (1 - pct)}
           className={complete ? "stroke-go" : "stroke-volt"}

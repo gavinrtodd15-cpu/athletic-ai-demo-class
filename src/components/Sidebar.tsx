@@ -67,7 +67,7 @@ export function Sidebar() {
 
       <Link
         href="/demo"
-        className={`mt-8 rounded-md border-2 px-3 py-2.5 text-center font-semibold transition-colors ${
+        className={`font-display mt-8 border-2 px-3 py-2.5 text-center text-lg font-black uppercase tracking-wider transition-colors ${
           pathname === "/demo"
             ? "border-volt bg-volt text-ink"
             : "border-volt text-volt hover:bg-volt hover:text-ink"

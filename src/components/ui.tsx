@@ -14,8 +14,8 @@ export function PageHeader({
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h1 className="font-display text-5xl font-extrabold uppercase leading-none lg:text-6xl">
-          {title}
+        <h1 className="font-display text-5xl font-black uppercase leading-none lg:text-6xl">
+          <span className="skew-display">{title}</span>
         </h1>
       </div>
       {children && <div className="flex items-center gap-3">{children}</div>}
@@ -91,7 +91,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls[tone]}`}
+      className={`slant inline-flex items-center whitespace-nowrap border py-0.5 text-xs font-bold uppercase tracking-wide ${cls[tone]}`}
     >
       {children}
     </span>

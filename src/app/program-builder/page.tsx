@@ -155,7 +155,7 @@ export default function ProgramBuilderPage() {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <PageHeader eyebrow="Claude drafts, you approve" title="Program Builder" />
+      <PageHeader eyebrow="Claude builds it. You sign off. They grind." title="Program Builder" />
 
       <div className="grid gap-6 xl:grid-cols-[300px_1fr]">
         <Card className="h-fit overflow-hidden">

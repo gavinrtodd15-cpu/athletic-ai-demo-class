@@ -39,7 +39,7 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-[1500px]">
       <AttentionHero clients={clients} today={today} eyebrow={todayLabel} />
       <WorkoutCards />
-      <PageHeader eyebrow="Everyone you train" title="Client Roster" />
+      <PageHeader eyebrow="Every athlete you own" title="The Roster" />
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat

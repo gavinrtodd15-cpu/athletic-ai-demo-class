@@ -247,7 +247,7 @@ export default function DemoPage() {
                   className={`flex gap-4 rounded-lg px-3 py-3.5 ${current ? "bg-paper" : ""}`}
                 >
                   <span
-                    className={`font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-bold ${
+                    className={`font-display flex h-9 w-9 shrink-0 -skew-x-12 items-center justify-center text-lg font-bold ${
                       done
                         ? "bg-ink text-volt"
                         : current
@@ -448,7 +448,7 @@ export default function DemoPage() {
                           {[0, 1, 2].map((i) => (
                             <span
                               key={i}
-                              className="h-2.5 w-2.5 animate-bounce rounded-full bg-ink-3"
+                              className="h-2.5 w-2.5 animate-bounce bg-ink-3"
                               style={{ animationDelay: `${i * 150}ms` }}
                             />
                           ))}

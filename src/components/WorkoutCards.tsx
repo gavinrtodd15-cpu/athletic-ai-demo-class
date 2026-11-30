@@ -59,37 +59,37 @@ function WorkoutCard({ client, index }: { client: Client; index: number }) {
       </div>
       <div className="mb-3 h-6">
         {complete ? (
-          <span key={String(justHit)} className="pop inline-flex rounded-full bg-go px-2.5 py-0.5 text-xs font-semibold text-white">
-            {done > goal ? "Above weekly goal" : "Weekly goal hit"}
+          <span key={String(justHit)} className="pop slant inline-flex bg-go py-0.5 text-xs font-bold uppercase tracking-wide text-white">
+            {done > goal ? "Beyond the goal" : "Goal crushed"}
           </span>
         ) : (
           <span className="text-xs text-ink-3">
-            {goal - done} to go this week
+            {goal - done} more. No excuses.
           </span>
         )}
       </div>
       {logged ? (
-        <div className="pop flex w-full items-center justify-center gap-2 rounded-xl bg-ok-soft px-4 py-3 font-semibold text-ok">
-          <CheckIcon /> Workout logged
+        <div className="pop slant-lg flex w-full items-center justify-center gap-2 bg-ok-soft px-4 py-3 font-bold uppercase tracking-wide text-ok">
+          <CheckIcon /> Work done
         </div>
       ) : running ? (
-        <div className="relative w-full overflow-hidden rounded-xl bg-ink px-4 py-3 font-semibold text-white" aria-live="polite">
+        <div className="slant-lg relative w-full overflow-hidden bg-ink px-4 py-3 font-semibold text-white" aria-live="polite">
           <span
             aria-hidden="true"
             className="fill-bar absolute inset-0 bg-volt/30"
             style={{ ["--fill-ms" as string]: `${RUN_MS}ms` }}
           />
-          <span className="relative">Training {first}...</span>
+          <span className="relative">{first} is putting in work...</span>
         </div>
       ) : (
         <button
           ref={button}
           type="button"
           onClick={start}
-          className="press glow w-full rounded-xl bg-volt px-4 py-3 text-lg font-bold text-ink hover:brightness-105"
+          className="press glow slant-lg font-display w-full bg-volt px-4 py-3 text-2xl font-black uppercase tracking-wide text-ink"
           aria-label={`Start workout with ${client.name}`}
         >
-          Start workout
+          Let&apos;s go
         </button>
       )}
     </div>
@@ -103,10 +103,12 @@ export function WorkoutCards() {
     <section className="mb-10">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <div className="eyebrow mb-1">One tap per client</div>
-          <h2 className="font-display text-3xl font-bold uppercase leading-none">Today&apos;s workouts</h2>
+          <div className="eyebrow mb-1">One tap. No excuses.</div>
+          <h2 className="font-display text-4xl font-black uppercase leading-none">
+            <span className="skew-display">Go time</span>
+          </h2>
         </div>
-        <div className="text-sm text-ink-3">Rings count workouts in the last 7 days</div>
+        <div className="text-sm text-ink-3">Rings track the last 7 days. Fill them.</div>
       </div>
       <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
         {state.clients.map((c, i) => (

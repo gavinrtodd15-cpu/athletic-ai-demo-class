@@ -252,7 +252,7 @@ export default function ClientHealthPage() {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <PageHeader eyebrow="Spot drop-off before it costs you" title="Client Health" />
+      <PageHeader eyebrow="Nobody quits on your watch" title="Client Health" />
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat
@@ -277,10 +277,10 @@ export default function ClientHealthPage() {
 
       <section className="mt-10">
         <h2 className="font-display mb-4 text-3xl font-bold uppercase text-risk">
-          At risk {atRisk.length > 0 && `(${atRisk.length})`}
+          Slipping {atRisk.length > 0 && `(${atRisk.length})`}
         </h2>
         {atRisk.length === 0 ? (
-          <Card className="p-6 text-ink-2">No clients are at risk right now.</Card>
+          <Card className="p-6 text-ink-2">Nobody is slipping. Keep it that way.</Card>
         ) : (
           <div className="space-y-4">
             {atRisk.map((a) => (
@@ -299,7 +299,7 @@ export default function ClientHealthPage() {
 
       <div className="mt-10 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <section>
-          <h2 className="font-display mb-4 text-3xl font-bold uppercase">Healthy</h2>
+          <h2 className="font-display mb-4 text-3xl font-bold uppercase">Locked in</h2>
           <Card className="overflow-hidden">
             <ul>
               {healthy.map((a) => (
