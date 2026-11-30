@@ -2,6 +2,7 @@
 
 import { useStore } from "@/lib/store";
 import { Card, PageHeader, Stat } from "@/components/ui";
+import { WorkoutCards } from "@/components/WorkoutCards";
 import { AttentionHero, StatusPill, clientStatus } from "@/components/AttentionHero";
 import { AttendanceStrip } from "@/components/AttendanceStrip";
 import {
@@ -37,6 +38,7 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-[1500px]">
       <AttentionHero clients={clients} today={today} eyebrow={todayLabel} />
+      <WorkoutCards />
       <PageHeader eyebrow="Everyone you train" title="Client Roster" />
 
       <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">

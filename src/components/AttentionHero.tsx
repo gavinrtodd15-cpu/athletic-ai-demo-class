@@ -1,6 +1,7 @@
 import type { Client } from "@/lib/types";
 import { assessClient } from "@/lib/health";
 import { MOCKUP_SRC } from "@/lib/brand-assets";
+import { CountUpText } from "@/lib/motion";
 
 export type ClientStatus = "new" | "on-track" | "check-in" | "missed";
 
@@ -62,7 +63,9 @@ export function AttentionHero({
           </h2>
           <div className="mt-6 rounded-xl border border-navy-line bg-navy-2 p-5">
             <div className="text-xl font-semibold">
-              <span className="text-volt">{attention}</span>{" "}
+              <span className="text-volt">
+                <CountUpText text={String(attention)} />
+              </span>{" "}
               {attention === 1 ? "needs" : "need"} attention today
             </div>
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -71,7 +74,7 @@ export function AttentionHero({
                   <div className="flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 rounded-full ${STATUS[s].dot}`} />
                     <span className="font-display text-3xl font-extrabold leading-none">
-                      {counts[s]}
+                      <CountUpText text={String(counts[s])} />
                     </span>
                   </div>
                   <div className="mt-1 text-sm text-white/65">{STATUS[s].label}</div>
@@ -87,7 +90,7 @@ export function AttentionHero({
             AI follow-ups running in the background
           </div>
         </div>
-        <figure className="hidden lg:block">
+        <figure className="rise hidden lg:block" style={{ animationDelay: "150ms" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={MOCKUP_SRC}

@@ -3,6 +3,7 @@ import { Big_Shoulders, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { MobileNav, Sidebar } from "@/components/Sidebar";
+import { PageTransition } from "@/components/PageTransition";
 
 const heading = Big_Shoulders({
   variable: "--font-heading",
@@ -31,7 +32,7 @@ export default function RootLayout({
           <div className="flex min-h-screen">
             <Sidebar />
             <main className="flex-1 min-w-0 px-4 py-8 md:px-6 lg:px-12 lg:py-10">
-              {children}
+              <PageTransition>{children}</PageTransition>
             </main>
           </div>
         </StoreProvider>

@@ -76,13 +76,15 @@ function sessionsBetween(client: Client, from: Date, days: number): Session[] {
 export function jumpThreeWeeks(state: AppState): AppState {
   // Only jump once per run, even if the button is double-clicked.
   const demo = state.clients.find((c) => c.id === DEMO_CLIENT_ID);
-  if (!demo || demo.sessions.length > 0) return state;
+  // A workout logged today doesn't count as having jumped already.
+  if (!demo || demo.sessions.some((s) => s.date < state.today)) return state;
   const from = fromISODate(state.today);
   const newToday = addDays(from, JUMP_DAYS);
   const windowStart = toISODate(addDays(newToday, -HISTORY_DAYS));
 
   const clients = state.clients.map((c, i) => {
-    const added = sessionsBetween(c, from, JUMP_DAYS);
+    const have = new Set(c.sessions.map((s) => s.date));
+    const added = sessionsBetween(c, from, JUMP_DAYS).filter((s) => !have.has(s.date));
     const isDemo = c.id === DEMO_CLIENT_ID;
     if (isDemo) {
       added.slice(-2).forEach((s) => (s.status = "missed"));

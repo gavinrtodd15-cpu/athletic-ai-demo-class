@@ -21,7 +21,11 @@ function Router() {
     window.scrollTo(0, 0);
   }, [path]);
   const Page = PAGES[path] ?? DashboardPage;
-  return <Page key={path} />;
+  return (
+    <div key={path} className="page-enter">
+      <Page />
+    </div>
+  );
 }
 
 function App() {

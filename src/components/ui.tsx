@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CountUpText } from "@/lib/motion";
 
 export function PageHeader({
   eyebrow,
@@ -55,14 +56,14 @@ export function Stat({
         : "bg-card text-ink border-line";
   const labelCls = tone === "risk" ? "text-white/75" : "text-ink-3";
   return (
-    <div className={`rounded-xl border px-6 py-5 ${toneCls}`}>
+    <div className={`rise rounded-xl border px-6 py-5 ${toneCls}`}>
       <div
         className={`text-[0.72rem] font-semibold uppercase tracking-[0.14em] ${labelCls}`}
       >
         {label}
       </div>
       <div className="font-display mt-2 text-5xl font-extrabold leading-none">
-        {value}
+        <CountUpText text={value} />
       </div>
       {note && (
         <div className={`mt-2 text-sm ${tone === "default" ? "text-ink-2" : ""}`}>
