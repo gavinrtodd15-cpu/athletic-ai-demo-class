@@ -56,6 +56,8 @@ Server settings (in `.env.local`, or Vercel > Project > Settings > Environment V
 
 After adding or changing any of these in Vercel, the site needs a new build to pick them up (any push to `main` triggers one). Each variable needs the Production environment checked.
 
+On a Twilio trial account, the phone in `LIVE_CLIENT_PHONE` must be listed under Phone Numbers > Verified Caller IDs, or Twilio refuses the text (error 21608).
+
 Safety: the phone number and email never reach the browser (the page only shows the last 4 digits). The send route only ever texts that one configured number, caps messages at 320 characters, and allows at most 15 sends an hour.
 
 ## Pages
