@@ -124,7 +124,11 @@ const CHECKIN_TEMPLATES = [
     `${n}, you were making real progress and I'd hate to lose that momentum. No pressure. Want to reschedule for later this week? Just tell me a day.`,
 ];
 
+const CHECKUP_TEMPLATE = (n: string) =>
+  `${n}, noticed you missed a couple days. Everything alright? No pressure, just checking in. Want me to hold your Thursday spot?`;
+
 export function fallbackCheckIn(req: CheckInRequest): string {
+  if (req.style === "checkup") return CHECKUP_TEMPLATE(req.firstName);
   const idx = [...req.firstName].reduce((n, ch) => n + ch.charCodeAt(0), 0) % CHECKIN_TEMPLATES.length;
   return CHECKIN_TEMPLATES[idx](req.firstName);
 }

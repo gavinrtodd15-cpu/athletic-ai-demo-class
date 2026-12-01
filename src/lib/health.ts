@@ -76,6 +76,8 @@ export interface CheckInRequest {
   goal: string;
   reasons: string[];
   lastSessionDate: string | null;
+  /** "checkup": a personal how-are-you text, used for the live demo client. */
+  style?: "checkup";
 }
 
 export function checkInRequestFor(a: RiskAssessment): CheckInRequest {

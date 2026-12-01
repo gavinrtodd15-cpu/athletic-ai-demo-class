@@ -27,6 +27,7 @@ const alias = {
   "react-dom/client": path.join(here, "react-dom-global.ts"),
   zod: path.join(here, "zod-stub.ts"),
   "@/lib/brand-assets": path.join(here, "brand-assets.ts"),
+  "@/lib/live-api": path.join(here, "live-api.ts"),
 };
 const result = await build({
   entryPoints: [path.join(here, "entry.tsx")],
@@ -45,7 +46,7 @@ const result = await build({
       name: "aliases",
       setup(b) {
         b.onResolve(
-          { filter: /^(next\/link|next\/navigation|react|react-dom\/client|zod|@\/lib\/api|@\/components\/SampleTextCard|@\/lib\/brand-assets)$/ },
+          { filter: /^(next\/link|next\/navigation|react|react-dom\/client|zod|@\/lib\/api|@\/components\/SampleTextCard|@\/lib\/brand-assets|@\/lib\/live-api)$/ },
           (a) => ({ path: alias[a.path] }),
         );
       },

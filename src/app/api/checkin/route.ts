@@ -27,6 +27,10 @@ Write one check-in text to a client who has dropped off. Rules:
 - No medical or injury advice.
 - No emojis, no hashtags, no sign-off with his name.`;
 
+const CHECKUP_ADDENDUM = `
+
+This client knows Coach Mike well. Write it as a personal checkup, the way a friend who coaches them would text: start with their first name, say you noticed they missed a couple days, and ask if everything is alright. Make it clear there's no pressure. End by offering to hold their next spot. Never make it about money or guilt.`;
+
 const CheckInSchema = z.object({
   message: z.string().describe(`The text message, under ${MAX_CHECKIN_WORDS} words`),
 });
@@ -40,7 +44,8 @@ function isValidRequest(body: unknown): body is CheckInRequest {
     typeof b.goal === "string" &&
     Array.isArray(b.reasons) &&
     b.reasons.every((r) => typeof r === "string") &&
-    (b.lastSessionDate === null || typeof b.lastSessionDate === "string")
+    (b.lastSessionDate === null || typeof b.lastSessionDate === "string") &&
+    (b.style === undefined || b.style === "checkup")
   );
 }
 
@@ -78,7 +83,7 @@ export async function POST(request: Request) {
         output_config: { effort: "low", format: betaZodOutputFormat(CheckInSchema) },
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        system: SYSTEM_PROMPT,
+        system: body.style === "checkup" ? SYSTEM_PROMPT + CHECKUP_ADDENDUM : SYSTEM_PROMPT,
         messages: [{ role: "user", content: userPrompt }],
       },
       { signal, maxRetries: 1 },

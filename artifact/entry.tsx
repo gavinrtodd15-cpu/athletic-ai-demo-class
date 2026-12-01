@@ -5,6 +5,7 @@ import DashboardPage from "@/app/page";
 import ProgramBuilderPage from "@/app/program-builder/page";
 import ClientHealthPage from "@/app/client-health/page";
 import DemoPage from "@/app/demo/page";
+import LiveDemoPage from "@/app/live/page";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
@@ -13,6 +14,7 @@ const PAGES: Record<string, () => React.ReactElement | null> = {
   "/program-builder": ProgramBuilderPage,
   "/client-health": ClientHealthPage,
   "/demo": DemoPage,
+  "/live": LiveDemoPage,
 };
 
 function Router() {
