@@ -32,6 +32,8 @@ export async function GET() {
     phone: c.phone ? maskPhone(c.phone) : null,
     emailMasked: c.email ? maskEmail(c.email) : null,
     missing: missingSettings(),
+    // Setting names only (never values), so a typo or a Preview-only variable is easy to spot.
+    seen: missingSettings().sms.length ? live.visibleSettingNames() : undefined,
   });
 }
 

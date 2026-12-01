@@ -15,28 +15,67 @@ export interface LiveConfig {
   resend: { key: string; from: string } | null;
 }
 
+/** Normalize a setting name so stray spaces, quotes, backticks or lower case from a paste still match. */
+function normName(k: string): string {
+  return k.toUpperCase().replace(/[^A-Z0-9_]/g, "");
+}
+
+/** Strip whitespace and wrapping quotes or backticks that sometimes come along with a pasted value. */
+function cleanValue(v: string): string {
+  return v.trim().replace(/^[`'"]+|[`'"]+$/g, "").trim();
+}
+
+/** Other names people commonly use for the same setting. */
+const ALIASES: Record<string, string[]> = {
+  TWILIO_ACCOUNT_SID: ["TWILIO_SID", "TWILIO_ACCOUNT_ID", "ACCOUNT_SID", "TWILIO_ACCOUNTSID"],
+  TWILIO_AUTH_TOKEN: ["TWILIO_TOKEN", "AUTH_TOKEN"],
+  TWILIO_FROM_NUMBER: ["TWILIO_PHONE_NUMBER", "TWILIO_NUMBER", "TWILIO_FROM", "TWILIO_PHONE"],
+  LIVE_CLIENT_PHONE: ["CLIENT_PHONE", "LIVE_PHONE", "LIVE_CLIENT_NUMBER", "GAVIN_PHONE", "MY_PHONE", "TO_NUMBER", "TWILIO_TO_NUMBER"],
+  LIVE_CLIENT_EMAIL: ["CLIENT_EMAIL", "LIVE_EMAIL", "GAVIN_EMAIL", "MY_EMAIL"],
+  RESEND_API_KEY: ["RESEND_KEY"],
+};
+
+/** Read a setting by its exact name, a forgiving match on the name, or a common alias. */
+export function env(name: string): string | undefined {
+  const exact = process.env[name];
+  if (exact && cleanValue(exact)) return cleanValue(exact);
+  const wanted = new Set([name, ...(ALIASES[name] ?? [])].map(normName));
+  for (const [k, v] of Object.entries(process.env)) {
+    if (v && wanted.has(normName(k)) && cleanValue(v)) return cleanValue(v);
+  }
+  return undefined;
+}
+
+/** Names (never values) of TWILIO_/LIVE_/RESEND_ settings this build can see, to spot a typo or wrong environment. */
+export function visibleSettingNames(): string[] {
+  return Object.keys(process.env)
+    .filter((k) => /^(TWILIO|LIVE|RESEND)/.test(normName(k)) && !/^TWILIO_API_BASE$|^RESEND_API_BASE$/.test(k))
+    .map((k) => JSON.stringify(k))
+    .sort();
+}
+
 /** Names (never values) of the settings live sending still needs, for the setup message on the page. */
 export function missingSettings(): { sms: string[]; email: string[] } {
-  const has = (k: string) => !!process.env[k]?.trim();
+  const has = (k: string) => !!env(k);
   const sms = ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM_NUMBER", "LIVE_CLIENT_PHONE"].filter((k) => !has(k));
-  if (has("LIVE_CLIENT_PHONE") && !toE164(process.env.LIVE_CLIENT_PHONE!)) sms.push("LIVE_CLIENT_PHONE (format: +15551234567)");
-  if (has("TWILIO_FROM_NUMBER") && !toE164(process.env.TWILIO_FROM_NUMBER!)) sms.push("TWILIO_FROM_NUMBER (format: +15551234567)");
+  if (has("LIVE_CLIENT_PHONE") && !toE164(env("LIVE_CLIENT_PHONE")!)) sms.push("LIVE_CLIENT_PHONE (format: +15551234567)");
+  if (has("TWILIO_FROM_NUMBER") && !toE164(env("TWILIO_FROM_NUMBER")!)) sms.push("TWILIO_FROM_NUMBER (format: +15551234567)");
   const email = ["RESEND_API_KEY", "LIVE_CLIENT_EMAIL"].filter((k) => !has(k));
   return { sms, email };
 }
 
 export function liveConfig(): LiveConfig {
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = toE164(process.env.TWILIO_FROM_NUMBER ?? "");
-  const resendKey = process.env.RESEND_API_KEY;
+  const sid = env("TWILIO_ACCOUNT_SID");
+  const token = env("TWILIO_AUTH_TOKEN");
+  const from = toE164(env("TWILIO_FROM_NUMBER") ?? "");
+  const resendKey = env("RESEND_API_KEY");
   return {
-    name: (process.env.LIVE_CLIENT_NAME || "Gavin").trim(),
-    phone: toE164(process.env.LIVE_CLIENT_PHONE ?? ""),
-    email: process.env.LIVE_CLIENT_EMAIL?.trim() || null,
-    twilio: sid && token && from ? { sid: sid.trim(), token: token.trim(), from } : null,
+    name: env("LIVE_CLIENT_NAME") || "Gavin",
+    phone: toE164(env("LIVE_CLIENT_PHONE") ?? ""),
+    email: env("LIVE_CLIENT_EMAIL") || null,
+    twilio: sid && token && from ? { sid, token, from } : null,
     resend: resendKey
-      ? { key: resendKey, from: process.env.RESEND_FROM || "Coach Mike <onboarding@resend.dev>" }
+      ? { key: resendKey, from: env("RESEND_FROM") || "Coach Mike <onboarding@resend.dev>" }
       : null,
   };
 }

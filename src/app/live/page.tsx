@@ -108,6 +108,12 @@ export default function LiveDemoPage() {
               {" "}Missing in Vercel: <strong>{info.missing.sms.join(", ")}</strong>. Add them, then redeploy.
             </>
           )}
+          {info.seen && (
+            <div className="mt-2 text-xs text-ink-3">
+              Settings this build can see: {info.seen.length ? info.seen.join(", ") : "none"}. If one you added isn&apos;t
+              listed, check that Production is ticked on it, then redeploy.
+            </div>
+          )}
         </div>
       )}
 

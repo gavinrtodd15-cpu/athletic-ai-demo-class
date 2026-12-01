@@ -10,6 +10,8 @@ export interface LiveInfo {
   practice?: boolean;
   /** Setting names still missing on the server (names only, never values). */
   missing?: { sms: string[]; email: string[] };
+  /** Twilio/Live/Resend setting names this build can see (names only). */
+  seen?: string[];
 }
 
 export interface LiveSendResult {
