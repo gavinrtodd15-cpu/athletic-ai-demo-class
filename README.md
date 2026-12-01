@@ -39,27 +39,6 @@ TWILIO_FROM_NUMBER=+15551234567
 
 The visitor must tick a consent box first. The app never saves the number: it is sent to Twilio once and cleared from the form. Twilio keeps its own delivery record, which the consent text mentions.
 
-## Live Demo: a real text to Gavin's phone
-
-The Live Demo page (`/live`) shows Gavin as a client with 3 sessions in. Tap "misses a couple days" and he gets flagged. Claude drafts a caring checkup from Coach Mike ("Gavin, noticed you missed a couple days. Everything alright?..."), you edit it if you like, then tap Send. It goes out as a real text through Twilio. If the text fails, it goes by email through Resend instead.
-
-Server settings (in `.env.local`, or Vercel > Project > Settings > Environment Variables):
-
-| Name | What it is |
-| --- | --- |
-| `LIVE_CLIENT_NAME` | Name shown on the page. Defaults to Gavin. |
-| `LIVE_CLIENT_PHONE` | The phone that gets the text. Must be verified in your Twilio trial. |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | From the Twilio console. |
-| `LIVE_CLIENT_EMAIL` | Backup email. On Resend's free tier this must be your Resend sign-up email. |
-| `RESEND_API_KEY` | From the Resend dashboard. |
-| `ANTHROPIC_API_KEY` | Optional. Without it the saved checkup text is used. |
-
-After adding or changing any of these in Vercel, the site needs a new build to pick them up (any push to `main` triggers one). Each variable needs the Production environment checked.
-
-On a Twilio trial account, the phone in `LIVE_CLIENT_PHONE` must be listed under Phone Numbers > Verified Caller IDs, or Twilio refuses the text (error 21608).
-
-Safety: the phone number and email never reach the browser (the page only shows the last 4 digits). The send route only ever texts that one configured number, caps messages at 320 characters, and allows at most 15 sends an hour.
-
 ## Pages
 
 - **Dashboard**: client roster with 4 weeks of attendance.

@@ -8,7 +8,6 @@ const NAV = [
   { href: "/", label: "Dashboard" },
   { href: "/program-builder", label: "Program Builder" },
   { href: "/client-health", label: "Client Health" },
-  { href: "/live", label: "Live Demo" },
 ];
 
 /** Compact top bar for small screens, where the sidebar is hidden. */
@@ -78,7 +77,7 @@ export function Sidebar() {
       </Link>
 
       <div className="mt-auto border-t border-white/10 pt-6 text-xs leading-relaxed text-white/40">
-        Sample data. Only the Live Demo sends a real text.
+        Sample data only.
       </div>
     </aside>
   );
