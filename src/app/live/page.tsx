@@ -102,8 +102,12 @@ export default function LiveDemoPage() {
 
       {info && !canSend && !info.practice && (
         <div className="mb-6 border-l-4 border-amber bg-white px-5 py-4 text-sm text-ink-2">
-          Live sending isn&apos;t set up yet, so the Send button is off. Add the Twilio keys and{" "}
-          {first}&apos;s number (or the Resend key and email) to the server settings.
+          Live sending isn&apos;t set up yet, so the Send button is off.
+          {info.missing && info.missing.sms.length > 0 && (
+            <>
+              {" "}Missing in Vercel: <strong>{info.missing.sms.join(", ")}</strong>. Add them, then redeploy.
+            </>
+          )}
         </div>
       )}
 

@@ -8,6 +8,8 @@ export interface LiveInfo {
   emailMasked: string | null;
   /** True in the playable practice version, where nothing is really sent. */
   practice?: boolean;
+  /** Setting names still missing on the server (names only, never values). */
+  missing?: { sms: string[]; email: string[] };
 }
 
 export interface LiveSendResult {

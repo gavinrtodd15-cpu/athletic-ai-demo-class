@@ -15,16 +15,26 @@ export interface LiveConfig {
   resend: { key: string; from: string } | null;
 }
 
+/** Names (never values) of the settings live sending still needs, for the setup message on the page. */
+export function missingSettings(): { sms: string[]; email: string[] } {
+  const has = (k: string) => !!process.env[k]?.trim();
+  const sms = ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM_NUMBER", "LIVE_CLIENT_PHONE"].filter((k) => !has(k));
+  if (has("LIVE_CLIENT_PHONE") && !toE164(process.env.LIVE_CLIENT_PHONE!)) sms.push("LIVE_CLIENT_PHONE (format: +15551234567)");
+  if (has("TWILIO_FROM_NUMBER") && !toE164(process.env.TWILIO_FROM_NUMBER!)) sms.push("TWILIO_FROM_NUMBER (format: +15551234567)");
+  const email = ["RESEND_API_KEY", "LIVE_CLIENT_EMAIL"].filter((k) => !has(k));
+  return { sms, email };
+}
+
 export function liveConfig(): LiveConfig {
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_FROM_NUMBER;
+  const from = toE164(process.env.TWILIO_FROM_NUMBER ?? "");
   const resendKey = process.env.RESEND_API_KEY;
   return {
     name: (process.env.LIVE_CLIENT_NAME || "Gavin").trim(),
     phone: toE164(process.env.LIVE_CLIENT_PHONE ?? ""),
     email: process.env.LIVE_CLIENT_EMAIL?.trim() || null,
-    twilio: sid && token && from ? { sid, token, from } : null,
+    twilio: sid && token && from ? { sid: sid.trim(), token: token.trim(), from } : null,
     resend: resendKey
       ? { key: resendKey, from: process.env.RESEND_FROM || "Coach Mike <onboarding@resend.dev>" }
       : null,
@@ -51,6 +61,9 @@ export function maskEmail(email: string): string {
   return `${user.slice(0, 1)}•••@${domain ?? ""}`;
 }
 
+/** Twilio's error code from the last failed text, e.g. 21608 = number not verified on a trial account. */
+export let lastSmsError: string | null = null;
+
 export async function sendSms(config: LiveConfig, body: string): Promise<boolean> {
   if (!config.twilio || !config.phone) return false;
   const { sid, token, from } = config.twilio;
@@ -67,6 +80,7 @@ export async function sendSms(config: LiveConfig, body: string): Promise<boolean
     if (!res.ok) {
       // Log the status and Twilio's error code only, never the number.
       const data = (await res.json().catch(() => ({}))) as { code?: number };
+      lastSmsError = data.code ? `Twilio error ${data.code}` : `Twilio HTTP ${res.status}`;
       console.warn(`Twilio send failed: HTTP ${res.status}, code ${data.code ?? "unknown"}`);
     }
     return res.ok;

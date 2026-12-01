@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { liveConfig, maskEmail, maskPhone, sendEmail, sendSms } from "@/lib/live-server";
+import { liveConfig, maskEmail, maskPhone, missingSettings, sendEmail, sendSms } from "@/lib/live-server";
+import * as live from "@/lib/live-server";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,7 @@ export async function GET() {
     email,
     phone: c.phone ? maskPhone(c.phone) : null,
     emailMasked: c.email ? maskEmail(c.email) : null,
+    missing: missingSettings(),
   });
 }
 
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
   }
   if (!(c.twilio && c.phone) && !(c.resend && c.email)) {
     return NextResponse.json(
-      { error: "Live sending isn't set up yet. Add the Twilio or Resend keys first." },
+      { error: `Live sending isn't set up yet. Missing: ${missingSettings().sms.join(", ")}.` },
       { status: 503 },
     );
   }
@@ -60,5 +62,15 @@ export async function POST(request: Request) {
       note: c.twilio && c.phone ? "The text didn't go through, so it went by email instead." : undefined,
     });
   }
-  return NextResponse.json({ error: "Neither the text nor the email went through." }, { status: 502 });
+  const hint = live.lastSmsError?.includes("21608")
+    ? " Your Twilio trial can only text numbers you verified in the Twilio console."
+    : live.lastSmsError?.includes("21211")
+      ? " Twilio says the phone number isn't valid."
+      : live.lastSmsError?.includes("20003")
+        ? " Twilio rejected the Account SID or Auth Token."
+        : "";
+  return NextResponse.json(
+    { error: `The text didn't go through${live.lastSmsError ? ` (${live.lastSmsError})` : ""}.${hint}` },
+    { status: 502 },
+  );
 }
