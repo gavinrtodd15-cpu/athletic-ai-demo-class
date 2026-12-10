@@ -23,6 +23,7 @@ const alias = {
   "next/navigation": path.join(here, "shim-navigation.ts"),
   "@/lib/auth": path.join(here, "shim-auth.tsx"),
   "@/lib/db": path.join(here, "shim-db.ts"),
+  "@/lib/reference-db": path.join(here, "shim-reference-db.ts"),
   "@/lib/api": path.join(here, "api.ts"),
   "@/components/SampleTextCard": path.join(here, "shim-sampletext.tsx"),
   react: path.join(here, "react-global.ts"),

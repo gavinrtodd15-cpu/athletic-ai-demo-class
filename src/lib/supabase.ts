@@ -39,3 +39,12 @@ export async function coachFromRequest(
   const meta = data.user.user_metadata ?? {};
   return { id: data.user.id, coachName: String(meta.coach_name || "").trim() || "Coach" };
 }
+
+/** Server side: a client that acts as the coach (row-level security applies), using their own token. */
+export function supabaseAsCoach(request: Request): SupabaseClient {
+  const header = request.headers.get("authorization") ?? "";
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: header } },
+  });
+}

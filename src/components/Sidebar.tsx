@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", label: "Dashboard" },
   { href: "/clients", label: "Clients" },
   { href: "/program-builder", label: "Program Builder" },
+  { href: "/my-programs", label: "My Programs" },
   { href: "/client-health", label: "Client Health" },
 ];
 

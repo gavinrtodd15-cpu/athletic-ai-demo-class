@@ -6,6 +6,7 @@ import { Badge, Card, EmptyRoster, PageHeader } from "@/components/ui";
 import { ProgramView } from "@/components/ProgramView";
 import { formatShortDate } from "@/lib/dates";
 import { fetchProgram } from "@/lib/api";
+import { useReferenceCount } from "@/lib/reference-db";
 import type { Client, Experience } from "@/lib/types";
 import { programRequestFor, type Program, type ProgramRequest } from "@/lib/program";
 
@@ -124,7 +125,8 @@ function ClientForm({
 }
 
 export default function ProgramBuilderPage() {
-  const { state, setState } = useStore();
+  const { state, setState, mode } = useStore();
+  const refCount = useReferenceCount(mode === "coach");
   const [selectedId, setSelectedId] = useState(state.clients[0]?.id);
   const [building, setBuilding] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,6 +164,22 @@ export default function ProgramBuilderPage() {
   return (
     <div className="mx-auto max-w-[1500px]">
       <PageHeader eyebrow="Claude builds it. You sign off. They grind." title="Program Builder" />
+
+      {refCount !== null && (
+        <div
+          data-testid="reference-strip"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 border-l-4 border-volt bg-card px-5 py-3"
+        >
+          <span className="text-[0.95rem]">
+            {refCount > 0
+              ? `Built your way: Claude reads your ${refCount} saved program${refCount === 1 ? "" : "s"} before every draft.`
+              : "Want drafts that sound like you? Upload programs you've already written."}
+          </span>
+          <a href="/my-programs" className="slant bg-ink py-1.5 text-sm font-bold uppercase text-white">
+            {refCount > 0 ? "My Programs" : "Add my programs"}
+          </a>
+        </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[300px_1fr]">
         <Card className="h-fit overflow-hidden">
