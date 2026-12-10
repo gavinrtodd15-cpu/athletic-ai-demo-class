@@ -3,6 +3,7 @@
 import type { Program, ProgramContent, ProgramRequest } from "./program";
 import type { CheckInRequest } from "./health";
 import { fallbackCheckIn, fallbackProgram } from "./fallbacks";
+import { accessToken } from "@/lib/auth";
 
 /** Browser-side limits, a little longer than the server's own deadlines. */
 const PROGRAM_CLIENT_TIMEOUT_MS = 42_000;
@@ -15,9 +16,13 @@ export interface Sourced {
 }
 
 async function postJson<T>(url: string, body: unknown, timeoutMs: number): Promise<T> {
+  const token = await accessToken().catch(() => null);
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });

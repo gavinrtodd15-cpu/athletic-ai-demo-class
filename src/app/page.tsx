@@ -1,7 +1,7 @@
 "use client";
 
 import { useStore } from "@/lib/store";
-import { Card, PageHeader, Stat } from "@/components/ui";
+import { Card, EmptyRoster, PageHeader, Stat } from "@/components/ui";
 import { WorkoutCards } from "@/components/WorkoutCards";
 import { AttentionHero, StatusPill, clientStatus } from "@/components/AttentionHero";
 import { AttendanceStrip } from "@/components/AttendanceStrip";
@@ -21,6 +21,7 @@ import {
 export default function DashboardPage() {
   const { state } = useStore();
   const { clients, today } = state;
+  if (clients.length === 0) return <EmptyRoster title="Dashboard" />;
 
   const revenue = totalMonthlyRevenue(clients);
   const withHistory = clients.filter((c) => c.sessions.length > 0);

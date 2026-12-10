@@ -78,6 +78,8 @@ export interface CheckInRequest {
   lastSessionDate: string | null;
   /** "checkup": a personal how-are-you text, used for the live demo client. */
   style?: "checkup";
+  /** Signed-in coach's name, so the text sounds like them. */
+  coachName?: string;
 }
 
 export function checkInRequestFor(a: RiskAssessment): CheckInRequest {

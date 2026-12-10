@@ -1,6 +1,5 @@
 import type { Client } from "@/lib/types";
 import { assessClient } from "@/lib/health";
-import { MOCKUP_SRC } from "@/lib/brand-assets";
 import { CountUpText } from "@/lib/motion";
 
 export type ClientStatus = "new" | "on-track" | "check-in" | "missed";
@@ -32,7 +31,7 @@ export function StatusPill({ status }: { status: ClientStatus }) {
 }
 
 
-/** Navy summary card styled after the Canva phone mockup, with the mockup beside it. */
+/** Navy summary card at the top of the Dashboard. */
 export function AttentionHero({
   clients,
   today,
@@ -49,7 +48,7 @@ export function AttentionHero({
 
   return (
     <section className="relative mb-8 overflow-hidden bg-ink text-white">
-      <div className="relative grid items-center gap-8 p-6 md:p-8 lg:grid-cols-[1fr_auto] lg:py-6">
+      <div className="relative p-6 md:p-8 lg:py-6">
         <div>
           <div className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-white/55">
             {eyebrow}
@@ -86,16 +85,6 @@ export function AttentionHero({
             AI is chasing them down right now
           </div>
         </div>
-        <figure className="rise hidden lg:block" style={{ animationDelay: "150ms" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={MOCKUP_SRC}
-            alt="Athletic AI phone app mockup"
-            width={335}
-            height={596}
-            className="w-[230px] ring-1 ring-navy-line grayscale contrast-125 xl:w-[260px]"
-          />
-        </figure>
       </div>
     </section>
   );

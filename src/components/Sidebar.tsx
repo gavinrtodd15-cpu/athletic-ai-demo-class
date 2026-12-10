@@ -2,21 +2,39 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth";
 import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
+  { href: "/clients", label: "Clients" },
   { href: "/program-builder", label: "Program Builder" },
+  { href: "/my-programs", label: "My Programs" },
   { href: "/client-health", label: "Client Health" },
 ];
+
+function useStudioLabel() {
+  const { user, coachName, studioName } = useAuth();
+  const pathname = usePathname();
+  if (!user || pathname.startsWith("/demo")) return "Coach Mike's studio (sample)";
+  return studioName || `${coachName}'s studio`;
+}
 
 /** Compact top bar for small screens, where the sidebar is hidden. */
 export function MobileNav() {
   const pathname = usePathname();
+  const { user, signOut } = useAuth();
   const items = [...NAV, { href: "/demo", label: "Demo Mode" }];
   return (
     <div className="bg-ink px-4 pb-3 pt-4 text-white md:hidden">
-      <Logo size="sm" />
+      <div className="flex items-start justify-between">
+        <Logo size="sm" />
+        {user && (
+          <button onClick={signOut} className="text-xs text-white/60 underline">
+            Log out
+          </button>
+        )}
+      </div>
       <nav className="-mx-1 mt-3 flex gap-1 overflow-x-auto">
         {items.map((item) => (
           <Link
@@ -36,6 +54,8 @@ export function MobileNav() {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { user, signOut, leaveDemo } = useAuth();
+  const studio = useStudioLabel();
   return (
     <aside className="hidden md:flex w-64 shrink-0 flex-col bg-ink text-white px-6 py-8">
       <div>
@@ -43,7 +63,7 @@ export function Sidebar() {
         <div className="mt-3 whitespace-nowrap text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-white/60">
           AI agents for every coach
         </div>
-        <div className="mt-1 text-sm text-white/45">Coach Mike&apos;s studio</div>
+        <div className="mt-1 text-sm text-white/45">{studio}</div>
       </div>
 
       <nav className="mt-12 flex flex-col gap-1">
@@ -76,8 +96,22 @@ export function Sidebar() {
         Demo Mode
       </Link>
 
-      <div className="mt-auto border-t border-white/10 pt-6 text-xs leading-relaxed text-white/40">
-        Sample data only.
+      <div className="mt-auto border-t border-white/10 pt-6 text-xs leading-relaxed text-white/50">
+        {user ? (
+          <>
+            <div className="truncate">{user.email}</div>
+            <button onClick={signOut} className="mt-2 underline hover:text-white">
+              Log out
+            </button>
+          </>
+        ) : (
+          <>
+            Sample data only.
+            <button onClick={leaveDemo} className="mt-2 block underline hover:text-white">
+              Sign up or log in
+            </button>
+          </>
+        )}
       </div>
     </aside>
   );

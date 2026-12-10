@@ -21,12 +21,14 @@ execFileSync(
 const alias = {
   "next/link": path.join(here, "shim-link.tsx"),
   "next/navigation": path.join(here, "shim-navigation.ts"),
+  "@/lib/auth": path.join(here, "shim-auth.tsx"),
+  "@/lib/db": path.join(here, "shim-db.ts"),
+  "@/lib/reference-db": path.join(here, "shim-reference-db.ts"),
   "@/lib/api": path.join(here, "api.ts"),
   "@/components/SampleTextCard": path.join(here, "shim-sampletext.tsx"),
   react: path.join(here, "react-global.ts"),
   "react-dom/client": path.join(here, "react-dom-global.ts"),
   zod: path.join(here, "zod-stub.ts"),
-  "@/lib/brand-assets": path.join(here, "brand-assets.ts"),
 };
 const result = await build({
   entryPoints: [path.join(here, "entry.tsx")],
@@ -45,7 +47,7 @@ const result = await build({
       name: "aliases",
       setup(b) {
         b.onResolve(
-          { filter: /^(next\/link|next\/navigation|react|react-dom\/client|zod|@\/lib\/api|@\/components\/SampleTextCard|@\/lib\/brand-assets)$/ },
+          { filter: /^(next\/link|next\/navigation|react|react-dom\/client|zod|@\/lib\/api|@\/components\/SampleTextCard)$/ },
           (a) => ({ path: alias[a.path] }),
         );
       },
