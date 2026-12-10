@@ -21,6 +21,8 @@ execFileSync(
 const alias = {
   "next/link": path.join(here, "shim-link.tsx"),
   "next/navigation": path.join(here, "shim-navigation.ts"),
+  "@/lib/auth": path.join(here, "shim-auth.tsx"),
+  "@/lib/db": path.join(here, "shim-db.ts"),
   "@/lib/api": path.join(here, "api.ts"),
   "@/components/SampleTextCard": path.join(here, "shim-sampletext.tsx"),
   react: path.join(here, "react-global.ts"),

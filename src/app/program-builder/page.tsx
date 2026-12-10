@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { Badge, Card, EmptyRoster, PageHeader } from "@/components/ui";
 import { ProgramView } from "@/components/ProgramView";
 import { formatShortDate } from "@/lib/dates";
 import { fetchProgram } from "@/lib/api";
@@ -129,6 +129,12 @@ export default function ProgramBuilderPage() {
   const [building, setBuilding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Opened from the Clients page with ?client=<id>.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("client");
+    if (id) setSelectedId(id);
+  }, []);
+
   const client = state.clients.find((c) => c.id === selectedId) ?? state.clients[0];
   const program = client ? state.programs[client.id] : undefined;
 
@@ -151,7 +157,7 @@ export default function ProgramBuilderPage() {
     setState((s) => ({ ...s, programs: { ...s.programs, [next.clientId]: next } }));
   }
 
-  if (!client) return null;
+  if (!client) return <EmptyRoster title="Program Builder" />;
 
   return (
     <div className="mx-auto max-w-[1500px]">

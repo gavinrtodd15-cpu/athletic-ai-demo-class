@@ -1,6 +1,19 @@
 # Athletic AI
 
-Demo dashboard for a personal trainer (Coach Mike). Next.js + Tailwind. All client data is fake and lives in the browser.
+AI agents for every coach. Coaches sign up, add their real clients, log workouts, build programs with Claude, and catch clients who are slipping. Next.js + Tailwind + Supabase.
+
+The original tradeshow demo (Coach Mike's sample studio) is still at `/demo`, open to everyone, and never touches real data.
+
+## Accounts and data (Supabase)
+
+- Coaches sign up with email and password. Their name and studio are saved on the account.
+- Data lives in the Supabase project **athletic-ai**, in the `ai_clients`, `ai_workouts`, `ai_programs`, `ai_checkins` and `ai_messages` tables. The schema is in `supabase/migrations/`.
+- Row-level security means a coach can only ever read or change their own rows.
+- Only completed workouts are stored. Missed sessions are worked out from each client's training days, counted from the day the client was added.
+- The Supabase URL and publishable key are built in (they are public by design). To point at another project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- In Supabase, Authentication > URL Configuration must list the site's address, or sign-up and password-reset emails link to the wrong place.
+- "Approve and text" opens the coach's own Messages app with the check-in filled in. No Twilio needed.
+- Live Claude drafts only run for signed-in coaches. Signed-out visitors and the demo get saved examples, so nobody can run up the Claude bill.
 
 ## Run it
 

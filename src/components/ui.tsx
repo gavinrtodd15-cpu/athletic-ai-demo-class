@@ -97,3 +97,22 @@ export function Badge({
     </span>
   );
 }
+
+/** Shown on a page that needs clients when the coach hasn't added any yet. */
+export function EmptyRoster({ title }: { title: string }) {
+  return (
+    <div className="mx-auto max-w-[1200px]">
+      <PageHeader eyebrow="Day one" title={title} />
+      <div className="rounded-xl border border-line bg-card p-10 text-center">
+        <div className="font-display text-3xl font-black uppercase">No clients yet, Coach</div>
+        <p className="mt-2 text-ink-2">Add your first athlete and this page comes alive.</p>
+        <a
+          href="/clients"
+          className="slant-lg mt-6 inline-block bg-volt px-8 py-3 font-display text-xl font-black uppercase text-white"
+        >
+          Add a client
+        </a>
+      </div>
+    </div>
+  );
+}

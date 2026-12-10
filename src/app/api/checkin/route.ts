@@ -10,13 +10,14 @@ import {
   hasApiKey,
 } from "@/lib/claude";
 import { fallbackCheckIn } from "@/lib/fallbacks";
+import { coachFromRequest } from "@/lib/supabase";
 import { MAX_CHECKIN_WORDS, wordCount, type CheckInRequest } from "@/lib/health";
 
 export const runtime = "nodejs";
 
-const SYSTEM_PROMPT = `You write text messages from Coach Mike, a personal trainer, to his clients. The trainer reviews every message before it is sent.
+const systemPrompt = (coach: string) => `You write text messages from ${coach}, a personal trainer, to their clients. The trainer reviews every message before it is sent.
 
-Coach Mike's voice: casual, upbeat, warm, and direct. He sounds like a real person texting, not a company. He never guilt-trips or lectures.
+${coach}'s voice: casual, upbeat, warm, and direct. He sounds like a real person texting, not a company. He never guilt-trips or lectures.
 
 Write one check-in text to a client who has dropped off. Rules:
 - Under ${MAX_CHECKIN_WORDS} words.
@@ -25,11 +26,11 @@ Write one check-in text to a client who has dropped off. Rules:
 - Offer to reschedule, and make it easy to say yes.
 - You may mention their goal in a few words if it fits naturally.
 - No medical or injury advice.
-- No emojis, no hashtags, no sign-off with his name.`;
+- No emojis, no hashtags, no sign-off with their name.`;
 
 const CHECKUP_ADDENDUM = `
 
-This client knows Coach Mike well. Write it as a personal checkup, the way a friend who coaches them would text: start with their first name, say you noticed they missed a couple days, and ask if everything is alright. Make it clear there's no pressure. End by offering to hold their next spot. Never make it about money or guilt.`;
+This client knows their coach well. Write it as a personal checkup, the way a friend who coaches them would text: start with their first name, say you noticed they missed a couple days, and ask if everything is alright. Make it clear there's no pressure. End by offering to hold their next spot. Never make it about money or guilt.`;
 
 const CheckInSchema = z.object({
   message: z.string().describe(`The text message, under ${MAX_CHECKIN_WORDS} words`),
@@ -45,7 +46,8 @@ function isValidRequest(body: unknown): body is CheckInRequest {
     Array.isArray(b.reasons) &&
     b.reasons.every((r) => typeof r === "string") &&
     (b.lastSessionDate === null || typeof b.lastSessionDate === "string") &&
-    (b.style === undefined || b.style === "checkup")
+    (b.style === undefined || b.style === "checkup") &&
+    (b.coachName === undefined || typeof b.coachName === "string")
   );
 }
 
@@ -66,6 +68,9 @@ export async function POST(request: Request) {
   };
 
   if (!hasApiKey()) return fallback("no Claude API key is set");
+  // Live Claude drafts are for signed-in coaches; the public demo uses saved examples.
+  const coach = await coachFromRequest(request);
+  if (!coach) return fallback("live drafts need a coach account");
 
   const userPrompt = [
     `Client first name: ${body.firstName}`,
@@ -83,7 +88,8 @@ export async function POST(request: Request) {
         output_config: { effort: "low", format: betaZodOutputFormat(CheckInSchema) },
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        system: body.style === "checkup" ? SYSTEM_PROMPT + CHECKUP_ADDENDUM : SYSTEM_PROMPT,
+        system:
+          systemPrompt(coach.coachName) + (body.style === "checkup" ? CHECKUP_ADDENDUM : ""),
         messages: [{ role: "user", content: userPrompt }],
       },
       { signal, maxRetries: 1 },

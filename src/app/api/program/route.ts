@@ -10,10 +10,11 @@ import {
   hasApiKey,
 } from "@/lib/claude";
 import { fallbackProgram } from "@/lib/fallbacks";
+import { coachFromRequest } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 
-const SYSTEM_PROMPT = `You draft training programs for Coach Mike, a personal trainer. A trainer reviews and approves every program before a client sees it.
+const systemPrompt = (coach: string) => `You draft training programs for ${coach}, a personal trainer. A trainer reviews and approves every program before a client sees it.
 
 Write a 4-week program that fits the client's goal, experience level, available equipment, and number of sessions per week.
 
@@ -67,6 +68,9 @@ export async function POST(request: Request) {
     });
 
   if (!hasApiKey()) return fallback("no Claude API key is set");
+  // Live Claude drafts are for signed-in coaches; the public demo uses saved examples.
+  const coach = await coachFromRequest(request);
+  if (!coach) return fallback("live drafts need a coach account");
 
   const client = new Anthropic();
   const result = await callWithDeadline(PROGRAM_DEADLINE_MS, (signal) =>
@@ -78,7 +82,7 @@ export async function POST(request: Request) {
         output_config: { effort: "low", format: betaZodOutputFormat(ProgramSchema) },
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        system: SYSTEM_PROMPT,
+        system: systemPrompt(coach.coachName),
         messages: [{ role: "user", content: buildUserPrompt(body) }],
       },
       { signal, maxRetries: 1 },

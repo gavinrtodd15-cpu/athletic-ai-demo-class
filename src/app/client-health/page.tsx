@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { Badge, Card, PageHeader, Stat } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
+import { Badge, Card, EmptyRoster, PageHeader, Stat } from "@/components/ui";
 import { AttendanceStrip } from "@/components/AttendanceStrip";
 import { formatMoney, formatShortDate } from "@/lib/dates";
 import { lastSession } from "@/lib/stats";
@@ -46,6 +47,11 @@ function CheckInPanel({
 }) {
   const { client } = assessment;
   const firstName = client.name.split(" ")[0];
+  const { mode } = useStore();
+  const { coachName } = useAuth();
+  const real = mode === "coach";
+  const voice = real ? `your` : "Coach Mike's";
+  const [copied, setCopied] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +59,10 @@ function CheckInPanel({
     setDrafting(true);
     setError(null);
     try {
-      const { text, source, notice } = await fetchCheckIn(checkInRequestFor(assessment));
+      const { text, source, notice } = await fetchCheckIn({
+        ...checkInRequestFor(assessment),
+        ...(real ? { coachName } : {}),
+      });
       onSave({
         clientId: client.id,
         text,
@@ -78,6 +87,11 @@ function CheckInPanel({
           <span className="text-xs text-ink-2">{checkin.sentAt && formatTime(checkin.sentAt)}</span>
         </div>
         <p className="mt-3 text-[0.95rem] leading-relaxed">&ldquo;{checkin.text}&rdquo;</p>
+        {real && (
+          <button type="button" onClick={draft} className="mt-3 text-sm underline">
+            Draft a new check-in
+          </button>
+        )}
       </div>
     );
   }
@@ -106,7 +120,7 @@ function CheckInPanel({
           Draft Check-in
         </button>
         <span className="text-sm text-ink-3">
-          Claude writes a short text in Coach Mike&apos;s voice. You review it before it goes out.
+          Claude writes a short text in {voice} voice. You review it before it goes out.
         </span>
         {error && <span className="text-sm font-semibold text-risk">{error}</span>}
       </div>
@@ -134,9 +148,14 @@ function CheckInPanel({
         <span className={tooLong ? "font-semibold text-risk" : "text-ink-3"}>
           {words} / {MAX_CHECKIN_WORDS} words{tooLong && ", trim it before sending"}
         </span>
-        <span className="text-ink-3">To {client.phone}</span>
+        <span className="text-ink-3">{client.phone ? `To ${client.phone}` : "No phone number saved"}</span>
       </div>
       {checkin.notice && <div className="mt-2 text-xs text-ink-3">{checkin.notice}</div>}
+      {real && (
+        <div className="mt-2 text-xs text-ink-3">
+          Approve and text opens your phone&apos;s Messages app with this text ready to send.
+        </div>
+      )}
       {error && <div className="mt-2 text-sm font-semibold text-risk">{error}</div>}
       <div className="mt-3 flex flex-wrap gap-3">
         <button
@@ -145,8 +164,21 @@ function CheckInPanel({
           disabled={tooLong || empty}
           className="rounded-lg bg-ink px-5 py-2.5 font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Approve and Send
+          {real ? "Approve and text" : "Approve and Send"}
         </button>
+        {real && (
+          <button
+            type="button"
+            onClick={async () => {
+              await navigator.clipboard?.writeText(checkin.text).catch(() => {});
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1800);
+            }}
+            className="rounded-lg border border-line bg-white px-5 py-2.5 font-semibold hover:border-ink"
+          >
+            {copied ? "Copied" : "Copy text"}
+          </button>
+        )}
         <button
           type="button"
           onClick={draft}
@@ -215,7 +247,8 @@ function AtRiskCard({
 }
 
 export default function ClientHealthPage() {
-  const { state, setState } = useStore();
+  const { state, setState, mode } = useStore();
+  if (state.clients.length === 0) return <EmptyRoster title="Client Health" />;
   const assessments = assessAll(state.clients, state.today);
   const atRisk = assessments.filter((a) => a.atRisk);
   const healthy = assessments.filter((a) => !a.atRisk);
@@ -248,6 +281,11 @@ export default function ClientHealthPage() {
             messageLog: [entry, ...s.messageLog],
           },
     );
+    // Real coaches text from their own phone: open Messages with the text filled in.
+    if (mode === "coach" && client.phone) {
+      const to = client.phone.replace(/[^\d+]/g, "");
+      window.location.href = `sms:${to}?&body=${encodeURIComponent(entry.text)}`;
+    }
   }
 
   return (
