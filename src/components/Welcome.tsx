@@ -23,7 +23,8 @@ function Field({
 }
 
 function friendly(message: string): string {
-  if (/invalid login/i.test(message)) return "That email and password don't match. Try again or reset your password.";
+  if (/invalid login/i.test(message))
+    return "That email and password don't match. If you made an account with this email before, use that password, or tap Forgot your password.";
   if (/already registered/i.test(message)) return "There's already an account with that email. Log in instead.";
   if (/rate limit/i.test(message)) return "Too many emails sent in the last hour. Wait a bit and try again.";
   if (/email not confirmed/i.test(message)) return "Confirm your email first. Check your inbox for the link we sent.";
@@ -31,14 +32,16 @@ function friendly(message: string): string {
 }
 
 export function Welcome() {
-  const { enterDemo } = useAuth();
-  const [tab, setTab] = useState<Tab>("signup");
+  const { enterDemo, linkError } = useAuth();
+  const [tab, setTab] = useState<Tab>(linkError ? "login" : "signup");
   const [name, setName] = useState("");
   const [studio, setStudio] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    linkError ? `That email link didn't work (${linkError}). Ask for a new one below.` : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
@@ -59,6 +62,12 @@ export function Welcome() {
           },
         });
         if (error) throw error;
+        // Supabase answers a sign-up for an existing email with an empty user, and sends nothing.
+        if (data.user && data.user.identities?.length === 0) {
+          setTab("login");
+          setError("You already have an account with this email. Log in with that password, or tap Forgot your password.");
+          return;
+        }
         if (!data.session) {
           setNotice(`Almost there. We sent a link to ${email.trim()}. Tap it to finish signing up.`);
         }
